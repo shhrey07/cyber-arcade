@@ -4,6 +4,8 @@ export default defineConfig({
   test: {
     environment: "node",
     include: ["src/**/*.test.ts"],
+    pool: "threads",
+    singleThread: true,
     coverage: {
       provider: "v8",
       include: ["src/lib/engine/**/*.ts", "src/lib/persistence/**/*.ts"],
