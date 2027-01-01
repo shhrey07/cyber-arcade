@@ -1,7 +1,7 @@
 // Particle System for Heist Map
 // Provides visual effects for traps, data transfers, alarms, etc.
 
-import type { Application, Container, ParticleContainer, Ticker } from "pixi.js";
+import type { Application, Container, ParticleContainer } from "pixi.js";
 import { Graphics } from "pixi.js";
 
 export interface ParticleConfig {

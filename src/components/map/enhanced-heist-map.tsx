@@ -615,9 +615,10 @@ function createAgentSprite(pixi: typeof import("pixi.js")): Container {
   container.addChild(halo, ring, core, eye);
 
   // Store references for animation
-  (container as any).halo = halo;
-  (container as any).ring = ring;
-  (container as any).core = core;
+  const agentContainer = container as Container & { halo: Graphics; ring: Graphics; core: Graphics };
+  agentContainer.halo = halo;
+  agentContainer.ring = ring;
+  agentContainer.core = core;
 
   return container;
 }
@@ -632,7 +633,7 @@ function redrawRoute(graphics: Graphics, points: readonly { x: number; y: number
   graphics.stroke({ color: 0xd68667, width: 2, alpha: 0.62 });
 
   // Glow path
-  const glowGraphics = new (graphics.constructor as any)();
+  const glowGraphics = new Graphics();
   glowGraphics.moveTo(points[0]!.x, points[0]!.y);
   for (const point of points.slice(1)) glowGraphics.lineTo(point.x, point.y);
   glowGraphics.stroke({ color: 0xffaa66, width: 6, alpha: 0.15 });

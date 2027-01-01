@@ -509,8 +509,8 @@ export default function FieldManualPage() {
       if (data.lesson) {
         setSelectedLesson(data.lesson);
       }
-    } catch (error) {
-      console.error("Failed to fetch lesson:", error);
+    } catch {
+      // console.error("Failed to fetch lesson:", error);
     }
   }, []);
 

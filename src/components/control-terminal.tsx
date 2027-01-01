@@ -412,7 +412,8 @@ Time:        1.234s`,
     addLine("system", "CONTROL MODE INITIALIZED");
     addLine("system", "Type 'help' for available commands");
     addLine("system", `Working directory: ${state.workingDir}`);
-  }, []);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state.workingDir]);
 
   useEffect(() => {
     if (terminalRef.current) {

@@ -242,7 +242,7 @@ function createController(
   fitRoot: Container,
   lights: ReadonlyMap<StationId, Graphics>,
   initial: ReturnType<typeof deriveMapSnapshot>,
-  host: HTMLElement
+  _host: HTMLElement
 ): SceneController {
   const route = new pixi.Graphics();
   world.addChild(route);
