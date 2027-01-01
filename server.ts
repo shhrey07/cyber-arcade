@@ -13,16 +13,21 @@ const MAX_RUN_STARTS_PER_MINUTE = 5;
 const START_WINDOW_MS = 60_000;
 
 async function startServer(): Promise<void> {
-  const projectDirectory = process.cwd();
-  nextEnv.loadEnvConfig(projectDirectory);
-  initializeRuntime(projectDirectory);
+  try {
+    const projectDirectory = process.cwd();
+    nextEnv.loadEnvConfig(projectDirectory);
+    initializeRuntime(projectDirectory);
 
-  const port = parsePort(process.env.PORT);
-  const dev = process.env.NODE_ENV !== "production";
-  const nextApp = next({ dev, hostname: "127.0.0.1", port });
-  await nextApp.prepare();
+    const port = parsePort(process.env.PORT);
+    const dev = process.env.NODE_ENV !== "production";
+    console.log(`Starting server in ${dev ? "development" : "production"} mode on port ${port}`);
 
-  const handleNextRequest = nextApp.getRequestHandler();
+    const nextApp = next({ dev, hostname: "127.0.0.1", port });
+    console.log("Preparing Next.js app...");
+    await nextApp.prepare();
+    console.log("Next.js app prepared successfully");
+
+    const handleNextRequest = nextApp.getRequestHandler();
   const server = createServer((request, response) => {
     void handleNextRequest(request, response, parse(request.url ?? "/", true));
   });
@@ -59,6 +64,7 @@ async function startServer(): Promise<void> {
 
   server.listen(port, "127.0.0.1", () => {
     console.info(`Agent Heist is available at http://127.0.0.1:${port}`);
+    console.info("Server is ready to accept connections");
   });
 
   const shutdown = (): void => {
@@ -68,6 +74,10 @@ async function startServer(): Promise<void> {
   };
   process.once("SIGINT", shutdown);
   process.once("SIGTERM", shutdown);
+  } catch (error) {
+    console.error("Fatal error during server startup:", error);
+    throw error;
+  }
 }
 
 type MessageContext = Readonly<{
