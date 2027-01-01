@@ -141,18 +141,25 @@ jobs:
 
       - name: Start server for E2E tests
         run: |
-          npm run start &
-          sleep 30
-          # Verify server is running with retries
-          for i in {1..5}; do
-            if curl -f http://localhost:3000; then
-              echo "Server is ready"
+          # Start server in background and capture output
+          npm run start > server.log 2>&1 &
+          SERVER_PID=$!
+          echo "Server started with PID: $SERVER_PID"
+
+          # Wait for server to be ready with longer timeout and more retries
+          for i in {1..15}; do
+            if curl -f http://localhost:3000 2>/dev/null; then
+              echo "Server is ready after $i attempts"
               exit 0
             fi
-            echo "Waiting for server... attempt $i"
-            sleep 5
+            echo "Waiting for server... attempt $i/15"
+            sleep 10
           done
-          echo "Server failed to start"
+
+          # If server failed to start, show logs and fail
+          echo "Server failed to start. Server logs:"
+          cat server.log
+          kill $SERVER_PID 2>/dev/null || true
           exit 1
 
       - name: Run E2E tests
