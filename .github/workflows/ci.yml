@@ -139,8 +139,17 @@ jobs:
       - name: Install Playwright browsers
         run: npx playwright install --with-deps chromium
 
+      - name: Start server for E2E tests
+        run: |
+          npm run start &
+          sleep 15
+          # Verify server is running
+          curl -f http://localhost:3000 || exit 1
+
       - name: Run E2E tests
         run: npm run test:e2e
+        env:
+          PLAYWRIGHT_BASE_URL: http://localhost:3000
 
       - name: Upload E2E test artifacts
         if: failure()
