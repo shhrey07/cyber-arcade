@@ -15,7 +15,7 @@ RUN npm ci --frozen-lockfile --legacy-peer-deps
 
 # Rebuild the source code only when needed
 FROM base AS builder
-RUN apk add --no-cache cairo-dev pango-dev jpeg-dev giflib-dev
+RUN apk add --no-cache cairo-dev pango-dev jpeg-dev giflib-dev make g++ python3
 WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
