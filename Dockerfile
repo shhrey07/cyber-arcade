@@ -15,6 +15,7 @@ RUN npm ci --frozen-lockfile --legacy-peer-deps
 
 # Rebuild the source code only when needed
 FROM base AS builder
+RUN apk add --no-cache cairo-dev pango-dev jpeg-dev giflib-dev
 WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
@@ -22,12 +23,16 @@ COPY . .
 # Generate Prisma client if needed
 # RUN npx prisma generate
 
+# Rebuild native modules for the build stage
+RUN npm rebuild
+
 # Build the application
 ENV NEXT_TELEMETRY_DISABLED=1
 RUN npm run build
 
 # Production image, copy all the files and run next
 FROM base AS runner
+RUN apk add --no-cache cairo pango jpeg giflib libc6-compat
 WORKDIR /app
 
 ENV NODE_ENV=production

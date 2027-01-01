@@ -122,7 +122,7 @@ jobs:
           cache: 'npm'
 
       - name: Install system dependencies
-        run: sudo apt-get update && sudo apt-get install -y python3 make g++ libcairo2-dev libpango1.0-dev libjpeg-dev libgif-dev
+        run: sudo apt-get update && sudo apt-get install -y python3 make g++ libcairo2-dev libpango1.0-dev libjpeg-dev libgif-dev libcairo2 libpango-1.0-0 libjpeg-turbo8 libgif7
 
       - name: Install dependencies
         run: npm ci --frozen-lockfile --legacy-peer-deps
