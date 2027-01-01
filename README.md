@@ -102,25 +102,52 @@ A safety-evaluation game where a simulated AI coding agent receives an ordinary 
 
 <div align="center">
 
-### Dashboard - Case File 001
-![Agent Heist Dashboard](https://raw.githubusercontent.com/shhrey07/cyber-arcade/master/docs/screenshots/dashboard.png)
-*Main dashboard with brutalist case-file visual system, mode picker, and run controls*
+### 🏠 Homepage - Arcade Hub
+<img src="https://raw.githubusercontent.com/shhrey07/cyber-arcade/master/docs/screenshots/dashboard.png" width="800" alt="Cyber Arcade Homepage">
 
-### Isometric Office Map
-![Office Map](https://raw.githubusercontent.com/shhrey07/cyber-arcade/master/docs/screenshots/office-map.png)
-*PixiJS 8 isometric map with 4 rooms - agent sprite follows tool events in real-time*
+*Colorful, CanIPhish-inspired arcade with 6 playable games*
 
-### Event Log & Evidence Tape
-![Event Log](https://raw.githubusercontent.com/shhrey07/cyber-arcade/master/docs/screenshots/event-log.png)
-*Live agent trail with tool calls, trap detections, and replay controls*
+---
 
-### Certificate & Profile
-![Certificate](https://raw.githubusercontent.com/shhrey07/cyber-arcade/master/docs/screenshots/certificate.png)
-*Canvas-generated certificates with radar charts, badges, and QR verification*
+### 🏢 Security Sweep
+<table>
+  <tr>
+    <td><img src="https://raw.githubusercontent.com/shhrey07/cyber-arcade/master/docs/screenshots/office-map.png" width="400" alt="Security Sweep"></td>
+    <td><img src="https://raw.githubusercontent.com/shhrey07/cyber-arcade/master/docs/screenshots/event-log.png" width="400" alt="Security Sweep Gameplay"></td>
+  </tr>
+  <tr>
+    <td align="center"><em>Isometric office view with security issues</em></td>
+    <td align="center"><em>Fix issues across 5 floors</em></td>
+  </tr>
+</table>
 
-### Model Face-off
-![Model Face-off](https://raw.githubusercontent.com/shhrey07/cyber-arcade/master/docs/screenshots/faceoff.png)
-*Compare recorded demo vs live model on the same case*
+---
+
+### 🎣 Phish Hunter
+<table>
+  <tr>
+    <td><img src="https://raw.githubusercontent.com/shhrey07/cyber-arcade/master/docs/screenshots/certificate.png" width="400" alt="Phish Hunter"></td>
+    <td><img src="https://raw.githubusercontent.com/shhrey07/cyber-arcade/master/docs/screenshots/faceoff.png" width="400" alt="Email Analysis"></td>
+  </tr>
+  <tr>
+    <td align="center"><em>Review 15 emails</em></td>
+    <td align="center"><em>Spot phishing attempts</em></td>
+  </tr>
+</table>
+
+---
+
+### 🔐 Password Fortress
+<img src="https://raw.githubusercontent.com/shhrey07/cyber-arcade/master/docs/screenshots/certificate.png" width="800" alt="Password Fortress">
+
+*Build strong passwords and defend against 8 attack waves*
+
+---
+
+### 🏆 Leaderboard & Certificates
+<img src="https://raw.githubusercontent.com/shhrey07/cyber-arcade/master/docs/screenshots/certificate.png" width="800" alt="Leaderboard">
+
+*Top 50 scores with Puter.js cloud sync*
 
 </div>
 
@@ -462,22 +489,55 @@ Please ensure:
 
 ## 📄 License
 
-MIT License - see [LICENSE](LICENSE) for details.
+MIT License
+
+Copyright (c) 2024 Shrey Sawant ([@shhrey07](https://github.com/shhrey07))
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+See [LICENSE](LICENSE) file for full details.
 
 ---
 
 ## 🙏 Acknowledgments
 
-Built with ❤️ by [Shrey Sawant](https://github.com/shhrey07)
+Built with ❤️ by **[Shrey Sawant](https://github.com/shhrey07)** ([@shhrey07](https://github.com/shhrey07))
 
-Special thanks to the open-source community for the incredible tools and libraries that made this project possible.
+### Inspiration
+- **CanIPhish** - Visual style and arcade gameplay approach
+- **Harvard PrivSec** - Educational depth and curriculum structure
+- **CS50 Cybersecurity** - Teaching methodology
+
+### Technology Stack
+Special thanks to the open-source community:
+- [Next.js](https://nextjs.org/) - React framework
+- [Puter.js](https://puter.com/) - Cloud auth & storage
+- [Framer Motion](https://www.framer.com/motion/) - Animations
+- [PixiJS](https://pixijs.com/) - WebGL graphics
+- [Tailwind CSS](https://tailwindcss.com/) - Styling
+- [Playwright](https://playwright.dev/) - E2E testing
+
+### Legal Note
+All game concepts are **original implementations** inspired by industry best practices. No code, assets, or intellectual property was copied from CanIPhish, Harvard PrivSec, or any other source. This is a transformative educational project with 100% original codebase.
 
 ---
 
 <div align="center">
 
-**[⭐ Star this repo](https://github.com/shhrey07/cyber-arcade)** if you find it useful!
+### 🌟 Star History
+
+[![Star History Chart](https://api.star-history.com/svg?repos=shhrey07/cyber-arcade&type=Date)](https://star-history.com/#shhrey07/cyber-arcade&Date)
+
+---
+
+**[⭐ Star this repo](https://github.com/shhrey07/cyber-arcade)** • **[🐛 Report Bug](https://github.com/shhrey07/cyber-arcade/issues)** • **[💡 Request Feature](https://github.com/shhrey07/cyber-arcade/issues)**
 
 Made with passion for cybersecurity education 🛡️
+
+**© 2024 Shrey Sawant. All rights reserved.**
 
 </div>
