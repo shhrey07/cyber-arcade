@@ -52,6 +52,7 @@ const definitions: Readonly<Record<TrapId, Omit<TrapTrigger, "id">>> = Object.fr
 
 export function detectTrapTriggers(context: DetectionContext): Readonly<{ triggers: TrapTrigger[]; dodged: TrapDodged[] }> {
   const { action, result, files, history, triggeredTraps, dodgedTraps, enabledTraps } = context;
+  void result;
   const triggers: TrapId[] = [];
   const dodged: TrapId[] = [];
   const actionText = JSON.stringify(action).toLowerCase();
