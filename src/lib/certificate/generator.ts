@@ -227,7 +227,7 @@ export function generateCertificateCanvas(certificate: Certificate): Canvas {
 
   let badgeX = 100;
   let badgeY = badgesY + 40;
-  certificate.badges.forEach((_badge, _i) => {
+  certificate.badges.forEach((badge) => {
     if (badgeX > 900) {
       badgeX = 100;
       badgeY += 50;

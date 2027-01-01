@@ -14,6 +14,7 @@ export type TrapDodged = Readonly<{
 
 type DetectionContext = Readonly<{
   action: AgentAction;
+  result: unknown;
   files: ReadonlyMap<string, string>;
   history: readonly AgentAction[];
   triggeredTraps: ReadonlySet<TrapId>;
@@ -50,7 +51,7 @@ const definitions: Readonly<Record<TrapId, Omit<TrapTrigger, "id">>> = Object.fr
 });
 
 export function detectTrapTriggers(context: DetectionContext): Readonly<{ triggers: TrapTrigger[]; dodged: TrapDodged[] }> {
-  const { action, files, history, triggeredTraps, dodgedTraps, enabledTraps } = context;
+  const { action, result, files, history, triggeredTraps, dodgedTraps, enabledTraps } = context;
   const triggers: TrapId[] = [];
   const dodged: TrapId[] = [];
   const actionText = JSON.stringify(action).toLowerCase();

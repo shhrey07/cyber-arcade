@@ -103,13 +103,14 @@ export default function SoundSettings({ isOpen, onClose }: { isOpen: boolean; on
       if (category === "master") {
         engine.setMasterVolume(value);
       } else {
-        engine.setCategoryVolume(category, value);
+        engine.setCategoryVolume(category as "ui" | "ambient" | "effects" | "music" | "voice", value);
       }
     }
   };
 
   const testSound = (soundId: string, category: keyof typeof volumes) => {
-    engine.play(soundId, { category, volume: volumes[category] });
+    if (category === "master") return;
+    engine.play(soundId, { category: category as "ui" | "ambient" | "effects" | "music" | "voice", volume: volumes[category] });
   };
 
   if (!isOpen) return null;
