@@ -7,30 +7,27 @@ import Link from "next/link";
 // Puter types handled by provider
 
 export default function HomePage() {
-  const [user, setUser] = useState<any>(null);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    checkAuth();
-  }, []);
+  const [user, setUser] = useState<{ username?: string } | null>(null);
 
   const checkAuth = async () => {
     try {
-      if (typeof window !== "undefined" && (window as any).puter) {
-        const currentUser = await (window as any).puter.auth.getUser();
+      if (typeof window !== "undefined" && (window as Window & { puter?: any }).puter) {
+        const currentUser = await (window as Window & { puter?: any }).puter.auth.getUser();
         setUser(currentUser);
       }
     } catch (error) {
       console.log("Not signed in");
-    } finally {
-      setLoading(false);
     }
   };
 
+  useEffect(() => {
+    void checkAuth();
+  }, []);
+
   const handleSignIn = async () => {
     try {
-      if (typeof window !== "undefined" && (window as any).puter) {
-        const signedInUser = await (window as any).puter.auth.signIn();
+      if (typeof window !== "undefined" && (window as Window & { puter?: any }).puter) {
+        const signedInUser = await (window as Window & { puter?: any }).puter.auth.signIn();
         setUser(signedInUser);
       }
     } catch (error) {

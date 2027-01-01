@@ -12,13 +12,6 @@ interface LeaderboardEntry {
   timestamp: number;
 }
 
-interface GameLeaderboard {
-  id: string;
-  name: string;
-  icon: string;
-  entries: LeaderboardEntry[];
-}
-
 const GAMES = [
   { id: "security-sweep", name: "Security Sweep", icon: "🏢" },
   { id: "phish-hunter", name: "Phish Hunter", icon: "🎣" },
@@ -31,30 +24,26 @@ export default function LeaderboardPage() {
   const [loading, setLoading] = useState(true);
   const [userHighlights, setUserHighlights] = useState<Record<string, number>>({});
 
-  useEffect(() => {
-    loadLeaderboards();
-  }, []);
-
   const loadLeaderboards = async () => {
     setLoading(true);
     try {
-      if (typeof window !== "undefined" && (window as any).puter) {
+      if (typeof window !== "undefined" && (window as Window & { puter?: any }).puter) {
         const boards: Record<string, LeaderboardEntry[]> = {};
         const highlights: Record<string, number> = {};
 
         // Try to get current user
         let currentUsername = null;
         try {
-          const user = await (window as any).puter.auth.getUser();
+          const user = await (window as Window & { puter?: any }).puter.auth.getUser();
           currentUsername = user?.username;
-        } catch (e) {
+        } catch {
           // Not signed in
         }
 
         // Load each game's leaderboard
         for (const game of GAMES) {
           try {
-            const data = await (window as any).puter.kv.get(`${game.id}-leaderboard`);
+            const data = await (window as Window & { puter?: any }).puter.kv.get(`${game.id}-leaderboard`);
             boards[game.id] = data || [];
 
             // Find user's rank
@@ -79,6 +68,10 @@ export default function LeaderboardPage() {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    void loadLeaderboards();
+  }, []);
 
   const currentLeaderboard = leaderboards[selectedGame] || [];
   const topEntries = currentLeaderboard.slice(0, 50);
