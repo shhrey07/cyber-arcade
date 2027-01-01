@@ -142,9 +142,18 @@ jobs:
       - name: Start server for E2E tests
         run: |
           npm run start &
-          sleep 15
-          # Verify server is running
-          curl -f http://localhost:3000 || exit 1
+          sleep 30
+          # Verify server is running with retries
+          for i in {1..5}; do
+            if curl -f http://localhost:3000; then
+              echo "Server is ready"
+              exit 0
+            fi
+            echo "Waiting for server... attempt $i"
+            sleep 5
+          done
+          echo "Server failed to start"
+          exit 1
 
       - name: Run E2E tests
         run: npm run test:e2e
