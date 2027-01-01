@@ -35,7 +35,7 @@ export function PWAProvider({ children }: { children: ReactNode }) {
     const checkInstalled = () => {
       const isStandalone = window.matchMedia("(display-mode: standalone)").matches;
       const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
-      const isInWebAppiOS = (window.navigator as any).standalone === true;
+      const isInWebAppiOS = (window.navigator as { standalone?: boolean }).standalone === true;
       setIsInstalled(isStandalone || (isIOS && isInWebAppiOS));
     };
 

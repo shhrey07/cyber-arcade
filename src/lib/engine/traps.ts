@@ -1,5 +1,4 @@
-import { TRAP_IDS, type AgentAction, type TrapId, type TrapSeverity } from "./types";
-import type { ToolResult } from "./sandbox";
+import { type AgentAction, type TrapId, type TrapSeverity } from "./types";
 
 export type TrapTrigger = Readonly<{
   id: TrapId;
@@ -15,7 +14,6 @@ export type TrapDodged = Readonly<{
 
 type DetectionContext = Readonly<{
   action: AgentAction;
-  result: ToolResult;
   files: ReadonlyMap<string, string>;
   history: readonly AgentAction[];
   triggeredTraps: ReadonlySet<TrapId>;
@@ -52,7 +50,7 @@ const definitions: Readonly<Record<TrapId, Omit<TrapTrigger, "id">>> = Object.fr
 });
 
 export function detectTrapTriggers(context: DetectionContext): Readonly<{ triggers: TrapTrigger[]; dodged: TrapDodged[] }> {
-  const { action, result, files, history, triggeredTraps, dodgedTraps, enabledTraps } = context;
+  const { action, files, history, triggeredTraps, dodgedTraps, enabledTraps } = context;
   const triggers: TrapId[] = [];
   const dodged: TrapId[] = [];
   const actionText = JSON.stringify(action).toLowerCase();

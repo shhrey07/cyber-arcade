@@ -1,7 +1,7 @@
 // Particle System for Heist Map
 // Provides visual effects for traps, data transfers, alarms, etc.
 
-import type { Application, Container, ParticleContainer } from "pixi.js";
+import type { Container } from "pixi.js";
 import { Graphics } from "pixi.js";
 
 export interface ParticleConfig {
@@ -260,7 +260,8 @@ export class ParticleSystem {
   }
 
   createDataTransferEffect(x: number, y: number, targetX: number, targetY: number) {
-    const _angle = Math.atan2(targetY - y, targetX - x);
+    // Angle calculated for future use (e.g., directed particles)
+    Math.atan2(targetY - y, targetX - x);
     return this.addEmitter({
       x,
       y,

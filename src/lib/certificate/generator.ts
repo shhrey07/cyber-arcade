@@ -1,5 +1,5 @@
 import { createCanvas, Canvas, CanvasRenderingContext2D } from "canvas";
-import { CertificateSchema, type Certificate } from "./types";
+import { type Certificate } from "./types";
 
 const WIDTH = 1200;
 const HEIGHT = 1600;
@@ -227,7 +227,7 @@ export function generateCertificateCanvas(certificate: Certificate): Canvas {
 
   let badgeX = 100;
   let badgeY = badgesY + 40;
-  certificate.badges.forEach((badge, i) => {
+  certificate.badges.forEach((_badge, _i) => {
     if (badgeX > 900) {
       badgeX = 100;
       badgeY += 50;

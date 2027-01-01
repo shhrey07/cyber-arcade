@@ -71,7 +71,7 @@ function VolumeSlider({ label, value, onChange, icon }: VolumeSliderProps) {
 }
 
 export default function SoundSettings({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
-  const { engine, isMuted, toggleMute, setMasterVolume } = useAudio();
+  const { engine, isMuted, toggleMute } = useAudio();
   const [volumes, setVolumes] = useState({
     master: 0.7,
     ui: 0.8,
@@ -103,13 +103,13 @@ export default function SoundSettings({ isOpen, onClose }: { isOpen: boolean; on
       if (category === "master") {
         engine.setMasterVolume(value);
       } else {
-        engine.setCategoryVolume(category as any, value);
+        engine.setCategoryVolume(category, value);
       }
     }
   };
 
   const testSound = (soundId: string, category: keyof typeof volumes) => {
-    engine.play(soundId, { category: category as any, volume: volumes[category] });
+    engine.play(soundId, { category, volume: volumes[category] });
   };
 
   if (!isOpen) return null;

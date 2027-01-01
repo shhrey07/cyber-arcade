@@ -591,7 +591,7 @@ export default function FieldManualPage() {
               <div style={{ fontSize: "11px", textTransform: "uppercase", letterSpacing: "1px", color: COLORS.textMuted }}>DAY STREAK</div>
             </div>
             <div style={{ textAlign: "center" }}>
-              <div style={{ fontSize: "28px", fontWeight: "bold", color: COLORS.accentGold }}>{profile?.fieldManualNotes?.filter((n: any) => n.quizScore >= 70).length ?? 0}</div>
+              <div style={{ fontSize: "28px", fontWeight: "bold", color: COLORS.accentGold }}>{profile?.fieldManualNotes?.filter((n: { quizScore: number }) => n.quizScore >= 70).length ?? 0}</div>
               <div style={{ fontSize: "11px", textTransform: "uppercase", letterSpacing: "1px", color: COLORS.textMuted }}>LESSONS PASSED</div>
             </div>
             <div style={{ textAlign: "center" }}>

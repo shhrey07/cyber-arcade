@@ -17,7 +17,7 @@ declare global {
         speech2txt: (audio: Blob) => Promise<string>;
         img2txt: (imageUrl: string) => Promise<string>;
         txt2vid: (prompt: string) => Promise<string>;
-        realtime: (options?: any) => Promise<any>;
+        realtime: (options?: Record<string, unknown>) => Promise<unknown>;
       };
     };
   }
