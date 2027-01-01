@@ -55,7 +55,7 @@ jobs:
         run: npm ci --frozen-lockfile --legacy-peer-deps
 
       - name: Run tests
-        run: npm test
+        run: npm test -- --pool=threads --single-thread
 
 
   # Build the application
