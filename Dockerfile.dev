@@ -1,7 +1,7 @@
 # Dockerfile for Cyber Arcade Development
 # Includes hot reload and debugging support
 
-FROM node:20-alpine
+FROM node:26-alpine
 
 # Install dependencies for development
 RUN apk add --no-cache \
