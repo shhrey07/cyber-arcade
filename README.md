@@ -33,7 +33,7 @@ Cyber Arcade is the **GTA + Duolingo + Minecraft + Real Coding Simulator** of cy
 
 ## ✨ What's Built So Far
 
-### 🎮 Current Games (3 Playable)
+### 🎮 Current Games (4 Playable)
 
 #### 🏢 Security Sweep
 After-hours office patrol across 5 floors. Identify and fix security issues before the night shift ends.
@@ -64,6 +64,18 @@ Build strong passwords and defend against 8 waves of attacks. Learn real passwor
 - Visual strength indicators and rule explanations
 - Real-time password analysis
 - Attack wave progression system
+
+#### 🕵️ Code Detective (NEW!)
+Hunt security vulnerabilities hiding in code snippets. SQL injection, XSS, and 7 more vulnerability types.
+
+**Features:**
+- **3 difficulty levels** (Easy, Medium, Hard)
+- **9 code snippets** with real vulnerabilities
+- Covers SQL Injection, XSS, CSRF, Insecure Deserialization, Path Traversal, Hardcoded Credentials, Weak Random Tokens, Mass Assignment, Weak Authorization
+- **Hint system** with 20-point penalty
+- **5-minute time challenge**
+- Real-time feedback with explanations and secure coding fixes
+- Dark purple/cyan theme for code review focus
 
 ### 🎯 Core Platform Features
 
@@ -121,7 +133,7 @@ The following features are planned for the next releases:
 ### 🎮 Games Grid
 <img src="https://raw.githubusercontent.com/shhrey07/cyber-arcade/master/docs/screenshots/games-grid.png" width="800" alt="Games Grid">
 
-*Three original security games: Security Sweep, Phish Hunter, Password Fortress*
+*Four original security games with smooth animations*
 
 ---
 
@@ -157,11 +169,25 @@ The following features are planned for the next releases:
 <table>
   <tr>
     <td><img src="https://raw.githubusercontent.com/shhrey07/cyber-arcade/master/docs/screenshots/password-fortress-intro.png" width="400" alt="Password Fortress Intro"></td>
-    <td><img src="https://raw.githubusercontent.com/shhrey07/cyber-arcade/master/docs/screenshots/password-fortress-building.png" width="400" alt="Password Building"></td>
+    <td><img src="https://raw.githubusercontent.com/shhrey07/cyber-arcade/master/docs/screenshots/password-fortress-game.png" width="400" alt="Password Building"></td>
   </tr>
   <tr>
     <td align="center"><em>Learn password security rules</em></td>
     <td align="center"><em>Build strong passwords and defend against attacks</em></td>
+  </tr>
+</table>
+
+---
+
+### 🕵️ Code Detective (NEW!)
+<table>
+  <tr>
+    <td><img src="https://raw.githubusercontent.com/shhrey07/cyber-arcade/master/docs/screenshots/code-detective-intro.png" width="400" alt="Code Detective Intro"></td>
+    <td><img src="https://raw.githubusercontent.com/shhrey07/cyber-arcade/master/docs/screenshots/code-detective-game.png" width="400" alt="Code Detective Game"></td>
+  </tr>
+  <tr>
+    <td align="center"><em>Choose difficulty and start investigation</em></td>
+    <td align="center"><em>Hunt vulnerabilities in real code snippets</em></td>
   </tr>
 </table>
 

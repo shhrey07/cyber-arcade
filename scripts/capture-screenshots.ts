@@ -12,8 +12,8 @@ async function captureScreenshots() {
     console.log('📸 Starting screenshot capture...');
 
     // Wait for server
-    await page.goto('http://127.0.0.1:3000', { waitUntil: 'networkidle', timeout: 10000 });
-    await page.waitForTimeout(2000);
+    await page.goto('http://127.0.0.1:3000', { waitUntil: 'networkidle', timeout: 15000 });
+    await page.waitForTimeout(3000);
 
     // 1. Homepage Hero
     console.log('📸 Capturing homepage...');
@@ -26,7 +26,7 @@ async function captureScreenshots() {
     await page.evaluate(() => {
       document.getElementById('games')?.scrollIntoView({ behavior: 'smooth' });
     });
-    await page.waitForTimeout(1000);
+    await page.waitForTimeout(1500);
     await page.screenshot({ 
       path: 'docs/screenshots/games-grid.png',
       fullPage: false
@@ -34,7 +34,7 @@ async function captureScreenshots() {
 
     // 3. Security Sweep - Intro
     console.log('📸 Capturing Security Sweep...');
-    await page.goto('http://127.0.0.1:3000/play/security-sweep');
+    await page.goto('http://127.0.0.1:3000/play/security-sweep', { waitUntil: 'networkidle' });
     await page.waitForTimeout(2000);
     await page.screenshot({ 
       path: 'docs/screenshots/security-sweep-intro.png',
@@ -42,16 +42,20 @@ async function captureScreenshots() {
     });
 
     // Start game
-    await page.click('button:has-text("Start Patrol")');
-    await page.waitForTimeout(2000);
-    await page.screenshot({ 
-      path: 'docs/screenshots/security-sweep-game.png',
-      fullPage: false
-    });
+    try {
+      await page.click('button:has-text("Start Patrol")', { timeout: 5000 });
+      await page.waitForTimeout(2000);
+      await page.screenshot({ 
+        path: 'docs/screenshots/security-sweep-game.png',
+        fullPage: false
+      });
+    } catch (e) {
+      console.log('⚠️  Could not start Security Sweep game');
+    }
 
     // 4. Phish Hunter - Intro
     console.log('📸 Capturing Phish Hunter...');
-    await page.goto('http://127.0.0.1:3000/play/phish-hunter');
+    await page.goto('http://127.0.0.1:3000/play/phish-hunter', { waitUntil: 'networkidle' });
     await page.waitForTimeout(2000);
     await page.screenshot({ 
       path: 'docs/screenshots/phish-hunter-intro.png',
@@ -59,16 +63,20 @@ async function captureScreenshots() {
     });
 
     // Start game
-    await page.click('button:has-text("Check Inbox")');
-    await page.waitForTimeout(2000);
-    await page.screenshot({ 
-      path: 'docs/screenshots/phish-hunter-game.png',
-      fullPage: false
-    });
+    try {
+      await page.click('button:has-text("Check Inbox")', { timeout: 5000 });
+      await page.waitForTimeout(2000);
+      await page.screenshot({ 
+        path: 'docs/screenshots/phish-hunter-game.png',
+        fullPage: false
+      });
+    } catch (e) {
+      console.log('⚠️  Could not start Phish Hunter game');
+    }
 
     // 5. Password Fortress - Intro
     console.log('📸 Capturing Password Fortress...');
-    await page.goto('http://127.0.0.1:3000/play/password-fortress');
+    await page.goto('http://127.0.0.1:3000/play/password-fortress', { waitUntil: 'networkidle' });
     await page.waitForTimeout(2000);
     await page.screenshot({ 
       path: 'docs/screenshots/password-fortress-intro.png',
@@ -76,16 +84,41 @@ async function captureScreenshots() {
     });
 
     // Start building
-    await page.click('button:has-text("Start Building")');
+    try {
+      await page.click('button:has-text("Start Building")', { timeout: 5000 });
+      await page.waitForTimeout(2000);
+      await page.screenshot({ 
+        path: 'docs/screenshots/password-fortress-game.png',
+        fullPage: false
+      });
+    } catch (e) {
+      console.log('⚠️  Could not start Password Fortress game');
+    }
+
+    // 6. Code Detective - NEW!
+    console.log('📸 Capturing Code Detective...');
+    await page.goto('http://127.0.0.1:3000/play/code-detective', { waitUntil: 'networkidle' });
     await page.waitForTimeout(2000);
     await page.screenshot({ 
-      path: 'docs/screenshots/password-fortress-building.png',
+      path: 'docs/screenshots/code-detective-intro.png',
       fullPage: false
     });
 
-    // 6. Leaderboard
+    // Start investigation
+    try {
+      await page.click('button:has-text("START INVESTIGATION")', { timeout: 5000 });
+      await page.waitForTimeout(2000);
+      await page.screenshot({ 
+        path: 'docs/screenshots/code-detective-game.png',
+        fullPage: false
+      });
+    } catch (e) {
+      console.log('⚠️  Could not start Code Detective game');
+    }
+
+    // 7. Leaderboard
     console.log('📸 Capturing Leaderboard...');
-    await page.goto('http://127.0.0.1:3000/leaderboard');
+    await page.goto('http://127.0.0.1:3000/leaderboard', { waitUntil: 'networkidle' });
     await page.waitForTimeout(2000);
     await page.screenshot({ 
       path: 'docs/screenshots/leaderboard.png',
