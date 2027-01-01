@@ -107,15 +107,31 @@ export default function HomePage() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-indigo-50 via-purple-50 to-pink-50">
       {/* Header */}
-      <header className="bg-white/80 backdrop-blur-lg border-b border-purple-100 sticky top-0 z-50">
+      <motion.header 
+        initial={{ y: -100, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        transition={{ type: "spring", stiffness: 100, damping: 20 }}
+        className="bg-white/80 backdrop-blur-lg border-b border-purple-100 sticky top-0 z-50"
+      >
         <div className="container mx-auto px-6 py-4">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
+            <motion.div 
+              className="flex items-center gap-3"
+              whileHover={{ scale: 1.05 }}
+            >
               <div className="relative">
-                <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center transform -rotate-6 shadow-lg">
+                <motion.div 
+                  className="w-12 h-12 rounded-2xl bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center transform -rotate-6 shadow-lg"
+                  whileHover={{ rotate: 0 }}
+                  transition={{ type: "spring", stiffness: 300 }}
+                >
                   <span className="text-3xl">🛡️</span>
-                </div>
-                <div className="absolute -top-1 -right-1 w-5 h-5 bg-yellow-400 rounded-full border-2 border-white"></div>
+                </motion.div>
+                <motion.div 
+                  className="absolute -top-1 -right-1 w-5 h-5 bg-yellow-400 rounded-full border-2 border-white"
+                  animate={{ scale: [1, 1.2, 1] }}
+                  transition={{ repeat: Infinity, duration: 2 }}
+                ></motion.div>
               </div>
               <div>
                 <h1 className="text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-purple-600 to-pink-600">
@@ -123,110 +139,235 @@ export default function HomePage() {
                 </h1>
                 <p className="text-xs text-purple-600 font-bold">Learn • Play • Secure</p>
               </div>
-            </div>
+            </motion.div>
 
             <div className="flex items-center gap-4">
               {user ? (
                 <>
-                  <Link
-                    href="/leaderboard"
-                    className="px-4 py-2 rounded-xl bg-gradient-to-r from-amber-400 to-orange-400 text-white font-bold text-sm shadow-lg hover:shadow-xl transition transform hover:scale-105"
-                  >
-                    🏆 Leaderboard
-                  </Link>
-                  <Link
-                    href="/profile"
-                    className="px-4 py-2 rounded-xl bg-gradient-to-r from-purple-500 to-pink-500 text-white font-bold text-sm shadow-lg hover:shadow-xl transition transform hover:scale-105"
-                  >
-                    {user.username}
-                  </Link>
+                  <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
+                    <Link
+                      href="/leaderboard"
+                      className="px-4 py-2 rounded-xl bg-gradient-to-r from-amber-400 to-orange-400 text-white font-bold text-sm shadow-lg hover:shadow-xl transition"
+                    >
+                      🏆 Leaderboard
+                    </Link>
+                  </motion.div>
+                  <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
+                    <Link
+                      href="/profile"
+                      className="px-4 py-2 rounded-xl bg-gradient-to-r from-purple-500 to-pink-500 text-white font-bold text-sm shadow-lg hover:shadow-xl transition"
+                    >
+                      {user.username}
+                    </Link>
+                  </motion.div>
                 </>
               ) : (
-                <button
+                <motion.button
                   onClick={handleSignIn}
-                  className="px-6 py-3 rounded-xl bg-gradient-to-r from-purple-500 to-pink-500 text-white font-bold shadow-lg hover:shadow-xl transition transform hover:scale-105"
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                  className="px-6 py-3 rounded-xl bg-gradient-to-r from-purple-500 to-pink-500 text-white font-bold shadow-lg hover:shadow-xl transition"
                 >
                   Sign In to Save Progress
-                </button>
+                </motion.button>
               )}
             </div>
           </div>
         </div>
-      </header>
+      </motion.header>
 
       {/* Hero */}
-      <section className="container mx-auto px-6 pt-16 pb-12">
+      <section className="container mx-auto px-6 pt-16 pb-12 relative overflow-hidden">
+        {/* Floating Elements Background */}
         <motion.div
-          initial={{ opacity: 0, y: 30 }}
+          className="absolute top-20 left-10 w-32 h-32 rounded-full bg-purple-300/20 blur-3xl"
+          animate={{
+            y: [0, 30, 0],
+            x: [0, 20, 0],
+          }}
+          transition={{ repeat: Infinity, duration: 8, ease: "easeInOut" }}
+        />
+        <motion.div
+          className="absolute bottom-20 right-10 w-40 h-40 rounded-full bg-pink-300/20 blur-3xl"
+          animate={{
+            y: [0, -40, 0],
+            x: [0, -20, 0],
+          }}
+          transition={{ repeat: Infinity, duration: 10, ease: "easeInOut" }}
+        />
+        
+        <motion.div
+          initial={{ opacity: 0, y: 50 }}
           animate={{ opacity: 1, y: 0 }}
-          className="text-center max-w-4xl mx-auto"
+          transition={{ duration: 0.8, ease: "easeOut" }}
+          className="text-center max-w-4xl mx-auto relative z-10"
         >
-          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/60 backdrop-blur-sm border border-purple-200 mb-6">
-            <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
+          <motion.div 
+            initial={{ scale: 0.8, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            transition={{ delay: 0.2, type: "spring", stiffness: 200 }}
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/60 backdrop-blur-sm border border-purple-200 mb-6 shadow-lg"
+          >
+            <motion.span 
+              className="w-2 h-2 rounded-full bg-green-500"
+              animate={{ scale: [1, 1.5, 1], opacity: [1, 0.5, 1] }}
+              transition={{ repeat: Infinity, duration: 2 }}
+            />
             <span className="text-sm font-bold text-purple-600">18 FREE GAMES • NO DOWNLOAD • NO ACCOUNT</span>
-          </div>
+          </motion.div>
 
-          <h2 className="text-6xl md:text-7xl font-black mb-6 leading-tight">
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-600 via-pink-600 to-rose-600">
+          <motion.h2 
+            className="text-6xl md:text-7xl font-black mb-6 leading-tight"
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.3, duration: 0.8 }}
+          >
+            <motion.span 
+              className="inline-block text-transparent bg-clip-text bg-gradient-to-r from-purple-600 via-pink-600 to-rose-600"
+              animate={{ backgroundPosition: ["0% 50%", "100% 50%", "0% 50%"] }}
+              transition={{ repeat: Infinity, duration: 5 }}
+            >
               Cybersecurity
-            </span>
+            </motion.span>
             <br />
-            <span className="text-gray-800">Made Fun</span>
-          </h2>
+            <motion.span 
+              className="inline-block text-gray-800"
+              initial={{ opacity: 0, x: -20 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ delay: 0.5 }}
+            >
+              Made Fun
+            </motion.span>
+          </motion.h2>
 
-          <p className="text-xl text-gray-600 mb-10 leading-relaxed">
+          <motion.p 
+            className="text-xl text-gray-600 mb-10 leading-relaxed"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 0.6, duration: 0.8 }}
+          >
             Learn real security skills through quick, addictive games.
             <br />
             8-15 minutes per run. Top-50 leaderboards. Earn certificates.
-          </p>
+          </motion.p>
 
-          <div className="flex flex-wrap gap-4 justify-center">
+          <motion.div 
+            className="flex flex-wrap gap-4 justify-center"
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.8 }}
+          >
             <motion.button
-              whileHover={{ scale: 1.05 }}
+              whileHover={{ scale: 1.05, boxShadow: "0 20px 40px rgba(168, 85, 247, 0.4)" }}
               whileTap={{ scale: 0.95 }}
-              className="px-8 py-4 rounded-2xl bg-gradient-to-r from-purple-500 to-pink-500 text-white font-black text-lg shadow-2xl hover:shadow-purple-500/50 transition"
+              className="px-8 py-4 rounded-2xl bg-gradient-to-r from-purple-500 to-pink-500 text-white font-black text-lg shadow-2xl transition"
               onClick={() => document.getElementById('games')?.scrollIntoView({ behavior: 'smooth' })}
             >
-              🎮 Browse Games
+              <motion.span
+                animate={{ rotate: [0, 10, -10, 0] }}
+                transition={{ repeat: Infinity, duration: 2, repeatDelay: 3 }}
+                className="inline-block mr-2"
+              >
+                🎮
+              </motion.span>
+              Browse Games
             </motion.button>
             <motion.button
-              whileHover={{ scale: 1.05 }}
+              whileHover={{ scale: 1.05, borderColor: "rgb(168 85 247)" }}
               whileTap={{ scale: 0.95 }}
               className="px-8 py-4 rounded-2xl bg-white text-purple-600 font-black text-lg shadow-xl hover:shadow-2xl transition border-2 border-purple-200"
               onClick={() => document.getElementById('how-it-works')?.scrollIntoView({ behavior: 'smooth' })}
             >
               How It Works
             </motion.button>
-          </div>
+          </motion.div>
+
+          {/* Floating Stats */}
+          <motion.div 
+            className="flex flex-wrap gap-6 justify-center mt-12"
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 1 }}
+          >
+            {[
+              { emoji: "🎮", value: "4+", label: "Games" },
+              { emoji: "👥", value: "8K+", label: "Players" },
+              { emoji: "🏆", value: "Top 50", label: "Leaderboard" },
+            ].map((stat, idx) => (
+              <motion.div
+                key={idx}
+                className="flex items-center gap-3 px-5 py-3 rounded-2xl bg-white/80 backdrop-blur-sm shadow-lg border border-purple-100"
+                whileHover={{ scale: 1.05, y: -5 }}
+                transition={{ type: "spring", stiffness: 400 }}
+              >
+                <span className="text-3xl">{stat.emoji}</span>
+                <div className="text-left">
+                  <div className="text-2xl font-black text-purple-600">{stat.value}</div>
+                  <div className="text-xs text-gray-600 font-bold">{stat.label}</div>
+                </div>
+              </motion.div>
+            ))}
+          </motion.div>
         </motion.div>
       </section>
 
       {/* Games Grid */}
       <section id="games" className="container mx-auto px-6 pb-20">
-        <div className="text-center mb-12">
+        <motion.div 
+          className="text-center mb-12"
+          initial={{ opacity: 0, y: 30 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.6 }}
+        >
           <h3 className="text-4xl font-black text-gray-800 mb-4">Choose Your Mission</h3>
           <p className="text-lg text-gray-600">Every game teaches real security habits that stick</p>
-        </div>
+        </motion.div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {games.map((game, idx) => (
             <motion.div
               key={game.id}
-              initial={{ opacity: 0, y: 30 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: idx * 0.1 }}
+              initial={{ opacity: 0, y: 50, scale: 0.9 }}
+              whileInView={{ opacity: 1, y: 0, scale: 1 }}
+              viewport={{ once: true }}
+              transition={{ 
+                delay: idx * 0.1, 
+                duration: 0.5,
+                type: "spring",
+                stiffness: 100
+              }}
             >
               <Link href={`/play/${game.id}`}>
-                <div className="group relative bg-white rounded-3xl p-6 border-2 border-purple-100 hover:border-purple-300 shadow-lg hover:shadow-2xl transition-all transform hover:-translate-y-2 overflow-hidden">
-                  {/* Background Gradient */}
-                  <div className={`absolute top-0 right-0 w-32 h-32 rounded-full blur-3xl opacity-20 bg-gradient-to-br ${game.color}`}></div>
+                <motion.div 
+                  className="group relative bg-white rounded-3xl p-6 border-2 border-purple-100 shadow-lg overflow-hidden cursor-pointer"
+                  whileHover={{ 
+                    y: -8, 
+                    borderColor: "rgb(216 180 254)",
+                    boxShadow: "0 25px 50px -12px rgba(168, 85, 247, 0.25)"
+                  }}
+                  transition={{ type: "spring", stiffness: 300, damping: 20 }}
+                >
+                  {/* Animated Background Gradient */}
+                  <motion.div 
+                    className={`absolute top-0 right-0 w-32 h-32 rounded-full blur-3xl bg-gradient-to-br ${game.color}`}
+                    initial={{ opacity: 0.2, scale: 1 }}
+                    whileHover={{ opacity: 0.3, scale: 1.5 }}
+                    transition={{ duration: 0.4 }}
+                  />
                   
                   <div className="relative">
-                    {/* Icon */}
-                    <div className="text-6xl mb-4 transform group-hover:scale-110 transition">{game.icon}</div>
+                    {/* Icon with rotation on hover */}
+                    <motion.div 
+                      className="text-6xl mb-4"
+                      whileHover={{ scale: 1.2, rotate: [0, -10, 10, 0] }}
+                      transition={{ duration: 0.5 }}
+                    >
+                      {game.icon}
+                    </motion.div>
 
-                    {/* Title */}
-                    <h4 className="text-2xl font-black text-gray-800 mb-1 group-hover:text-transparent group-hover:bg-clip-text group-hover:bg-gradient-to-r group-hover:from-purple-600 group-hover:to-pink-600 transition">
+                    {/* Title with gradient on hover */}
+                    <h4 className="text-2xl font-black text-gray-800 mb-1 group-hover:text-transparent group-hover:bg-clip-text group-hover:bg-gradient-to-r group-hover:from-purple-600 group-hover:to-pink-600 transition-all duration-300">
                       {game.name}
                     </h4>
                     <p className="text-sm font-bold text-purple-600 mb-3">{game.tagline}</p>
@@ -234,8 +375,13 @@ export default function HomePage() {
                     {/* Description */}
                     <p className="text-gray-600 text-sm mb-4 leading-relaxed">{game.description}</p>
 
-                    {/* Meta */}
-                    <div className="flex flex-wrap gap-2 mb-4">
+                    {/* Meta badges */}
+                    <motion.div 
+                      className="flex flex-wrap gap-2 mb-4"
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: idx * 0.1 + 0.3 }}
+                    >
                       <span className={`px-3 py-1 rounded-full text-xs font-bold ${
                         game.difficulty === 'Beginner' ? 'bg-green-100 text-green-700' :
                         game.difficulty === 'Intermediate' ? 'bg-amber-100 text-amber-700' :
@@ -249,15 +395,29 @@ export default function HomePage() {
                       <span className="px-3 py-1 rounded-full bg-gray-100 text-gray-700 text-xs font-bold">
                         👥 {game.players}
                       </span>
-                    </div>
+                    </motion.div>
 
-                    {/* CTA */}
-                    <div className="flex items-center gap-2 text-purple-600 font-bold group-hover:gap-3 transition-all">
+                    {/* CTA with arrow animation */}
+                    <div className="flex items-center gap-2 text-purple-600 font-bold">
                       <span>Play Now</span>
-                      <span className="transform group-hover:translate-x-1 transition">→</span>
+                      <motion.span
+                        className="inline-block"
+                        animate={{ x: [0, 5, 0] }}
+                        transition={{ repeat: Infinity, duration: 1.5, ease: "easeInOut" }}
+                      >
+                        →
+                      </motion.span>
                     </div>
                   </div>
-                </div>
+
+                  {/* Shine effect on hover */}
+                  <motion.div
+                    className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent"
+                    initial={{ x: "-100%" }}
+                    whileHover={{ x: "100%" }}
+                    transition={{ duration: 0.6 }}
+                  />
+                </motion.div>
               </Link>
             </motion.div>
           ))}
