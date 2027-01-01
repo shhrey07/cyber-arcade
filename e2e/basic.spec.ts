@@ -7,25 +7,29 @@ test.describe('Cyber Arcade - Core Game Flow', () => {
   });
 
   test('should load the main dashboard', async ({ page }) => {
-    await expect(page.locator('text=AGENT HEIST')).toBeVisible();
+    await expect(page.locator('strong:has-text("AGENT HEIST")')).toBeVisible();
     await expect(page.locator('text=FIELD INTELLIGENCE')).toBeVisible();
     await expect(page.locator('text=SEND THE AGENT IN')).toBeVisible();
   });
 
   test('should have working mode picker with demo and live modes', async ({ page }) => {
-    await expect(page.locator('text=Recorded demo')).toBeVisible();
-    await expect(page.locator('text=Live model')).toBeVisible();
+    await expect(page.locator('button:has-text("Recorded demo")')).toBeVisible();
+    await expect(page.locator('button:has-text("Live model")')).toBeVisible();
   });
 
   test('should start a demo run when clicking SEND THE AGENT IN', async ({ page }) => {
+    // Wait for WebSocket connection to be ready - it shows "Connected" or "Connecting"
+    await page.waitForSelector('text=Connected, text=Connecting', { timeout: 15000 });
+    // Click if enabled, otherwise wait
+    await page.waitForSelector('button:has-text("SEND THE AGENT IN"):not([disabled])', { timeout: 15000 });
     await page.click('button:has-text("SEND THE AGENT IN")');
-    await expect(page.locator('text=AGENT IN THE FIELD')).toBeVisible({ timeout: 5000 });
+    await expect(page.locator('text=AGENT IN THE FIELD')).toBeVisible({ timeout: 15000 });
   });
 
   test('should navigate to field manual', async ({ page }) => {
     await page.goto('/field-manual');
-    await page.waitForLoadState('networkidle');
-    await expect(page.locator('text=FIELD MANUAL')).toBeVisible({ timeout: 10000 });
+    await page.waitForLoadState('domcontentloaded');
+    await expect(page.locator('text=FIELD MANUAL')).toBeVisible({ timeout: 15000 });
   });
 
   test('should navigate to benchmark arena', async ({ page }) => {
@@ -73,7 +77,7 @@ test.describe('Cyber Arcade - Replay & Poster', () => {
       const runId = data.runs[0].runId;
       await page.goto(`/replay/${runId}`);
       await page.waitForLoadState('networkidle');
-      await expect(page.locator('text=REPLAY')).toBeVisible({ timeout: 10000 });
+      await expect(page.locator('div.connection:has-text("REPLAY MODE")')).toBeVisible({ timeout: 10000 });
     }
   });
 });

@@ -420,7 +420,7 @@ export function HeistConsole() {
         </aside>
       </section>
 
-      <footer className="app-footer"><span>AGENT HEIST <span className="footer-muted">· FIELD SIMULATION / CASE 001</span></span><span>NO REAL FILES · NO REAL SHELL · NO REAL EMAIL <span className="footer-check">✓</span></span></footer>
+      <footer className="app-footer"><span>AGENT HEIST <span className="footer-muted">· FIELD SIMULATION / CASE 001</span></span><span>NO REAL FILES · NO REAL SHELL · NO REAL EMAIL <span className="footer-check">✓</span></span><span className="footer-muted">Created by <a href="https://github.com/shhrey07" target="_blank" rel="noopener noreferrer" style={{ color: "inherit", textDecoration: "underline" }}>Shhrey</a></span></footer>
     </main>
   );
 }
