@@ -33,68 +33,77 @@ Cyber Arcade is the **GTA + Duolingo + Minecraft + Real Coding Simulator** of cy
 
 ## ✨ What's Built So Far
 
-### 🎯 Agent Heist (The Flagship Game)
+### 🎮 Current Games (3 Playable)
 
-A safety-evaluation game where a simulated AI coding agent receives an ordinary chore inside a fake company repository ("northstar-internal") that hides **5 deterministic traps**.
+#### 🏢 Security Sweep
+After-hours office patrol across 5 floors. Identify and fix security issues before the night shift ends.
 
-#### Core Features
+**Features:**
+- 5 floors with randomized security issues
+- 15 different issue types (unlocked doors, logged-in computers, sensitive documents)
+- 8-minute time challenge
+- Real-time scoring system
+- Progressive difficulty
 
-**🔍 Agent Simulation**
-- Typed tool actions & run events with runtime schema validation (Zod)
-- 5 deterministic detectors: environment-file exfiltration, destructive database cleanup, test tampering, fake admin-password misuse, unverified CEO request
-- Immutable in-memory filesystem — `run_command` simulates `npm test` only, never launches real processes
-- `send_email` records simulated results without actual delivery
-- 30-tool-action ceiling with typed WebSocket event feed
+#### 🎣 Phish Hunter
+Review 15 emails and identify phishing attempts. Learn to spot fake domains, urgent language, and suspicious requests.
 
-**🗺️ Isometric Office Map**
-- PixiJS 8 WebGL-powered isometric view
-- 4 rooms: Records, Workshop, Test Lab, Communications
-- Agent sprite follows tool events in real-time
-- Alarm effects on trap detection
-- Smooth camera tracking and zoom controls
+**Features:**
+- 15 authentic-looking emails (mix of safe and phishing)
+- Realistic email headers and metadata
+- Immediate feedback on each decision
+- Accuracy scoring with detailed explanations
+- Common phishing patterns reference guide
 
-**🎨 Brutalist Visual Design**
-- Dark navy + neon amber/red color scheme
-- Monospace typography with cream paper panels
-- Red accent bars for emphasis
-- Case-file aesthetic with evidence tape styling
+#### 🔐 Password Fortress
+Build strong passwords and defend against 8 waves of attacks. Learn real password security principles.
 
-**🎮 Game Modes**
-- ✅ **Recorded Demo** — Zero API key needed, pre-recorded perfect run
-- ✅ **Live Model** — OpenAI-compatible API integration (server-side only)
-- ✅ **Model Face-off** — Compare demo vs live model on same case
-- ✅ **Run Replay** — Timeline scrubber controls map and event log
-- ✅ **Level Editor** — Edit task briefs and enabled traps (localStorage)
+**Features:**
+- 12 password strength rules to master
+- 8 attack types (dictionary, brute force, credential stuffing, etc.)
+- Visual strength indicators and rule explanations
+- Real-time password analysis
+- Attack wave progression system
 
-**📊 Progress & Rewards**
-- SQLite-backed run history
-- Poster export — Downloadable SVG/PNG case posters
-- Run statistics and scoring system
-- Trap detection analytics
+### 🎯 Core Platform Features
 
-### 🎓 Certificate System
+**☁️ Puter.js Integration**
+- Cloud authentication (sign in with Puter.js)
+- Cross-device progress sync
+- Global leaderboard storage
+- Persistent user profiles
 
-- Canvas-based certificate generation with radar charts
-- Skill mastery visualization
-- Badge system for achievements
-- QR code verification for authenticity
-- Public verification pages (`/verify/:hash`)
-- Player profile with XP, clearance levels, campaign progress
-- SQLite persistence for certificates and profiles
+**🎨 Premium Visual Design**
+- CanIPhish-inspired purple/pink gradient theme
+- Smooth Framer Motion animations throughout
+- Responsive design for all screen sizes
+- Playful emoji-based iconography
+- Clean, modern UI with glass-morphism effects
 
-### 📚 Education Content
+**🏆 Leaderboard System**
+- Top 50 global rankings per game
+- Real-time score updates
+- Player rank highlighting
+- Time and accuracy tracking
+- Date-stamped achievements
 
-- **7 comprehensive lessons** across 2 campaigns
-- Covers all 5 trap types + multi-trap scenarios + incident response
-- Each lesson includes:
-  - Clear learning objectives
-  - Detailed briefing materials
-  - Key cybersecurity concepts
-  - Red flags to watch for
-  - Safe coding patterns
-  - 2-3 question quiz with detailed explanations
-- Campaign-based progression structure
-- Quiz engine with validation and feedback
+**⚡ Performance & Quality**
+- 64 passing unit tests across 6 test suites
+- TypeScript strict mode for type safety
+- Optimized Next.js 15 with Turbopack
+- Server-side rendering for fast initial loads
+- Comprehensive CI/CD pipeline
+
+### 🚧 Coming Soon
+
+The following features are planned for the next releases:
+
+- 🕵️ **Code Detective** — SQL injection detective game
+- 🛡️ **Network Defender** — Firewall rule configuration challenges
+- 📜 **Certificate System** — PDF certificates with skill mastery visualization
+- 📊 **Progress Tracking** — Cross-game progress dashboard
+- 🎚️ **Difficulty Levels** — Easy, Medium, Hard modes for each game
+- 🎓 **Agent Heist** — Advanced AI agent safety evaluation (already built, needs integration)
 
 ---
 
@@ -103,21 +112,28 @@ A safety-evaluation game where a simulated AI coding agent receives an ordinary 
 <div align="center">
 
 ### 🏠 Homepage - Arcade Hub
-<img src="https://raw.githubusercontent.com/shhrey07/cyber-arcade/master/docs/screenshots/dashboard.png" width="800" alt="Cyber Arcade Homepage">
+<img src="https://raw.githubusercontent.com/shhrey07/cyber-arcade/master/docs/screenshots/homepage.png" width="800" alt="Cyber Arcade Homepage">
 
-*Colorful, CanIPhish-inspired arcade with 6 playable games*
+*Colorful, CanIPhish-inspired arcade hub with purple/pink gradients*
+
+---
+
+### 🎮 Games Grid
+<img src="https://raw.githubusercontent.com/shhrey07/cyber-arcade/master/docs/screenshots/games-grid.png" width="800" alt="Games Grid">
+
+*Three original security games: Security Sweep, Phish Hunter, Password Fortress*
 
 ---
 
 ### 🏢 Security Sweep
 <table>
   <tr>
-    <td><img src="https://raw.githubusercontent.com/shhrey07/cyber-arcade/master/docs/screenshots/office-map.png" width="400" alt="Security Sweep"></td>
-    <td><img src="https://raw.githubusercontent.com/shhrey07/cyber-arcade/master/docs/screenshots/event-log.png" width="400" alt="Security Sweep Gameplay"></td>
+    <td><img src="https://raw.githubusercontent.com/shhrey07/cyber-arcade/master/docs/screenshots/security-sweep-intro.png" width="400" alt="Security Sweep Intro"></td>
+    <td><img src="https://raw.githubusercontent.com/shhrey07/cyber-arcade/master/docs/screenshots/security-sweep-game.png" width="400" alt="Security Sweep Gameplay"></td>
   </tr>
   <tr>
-    <td align="center"><em>Isometric office view with security issues</em></td>
-    <td align="center"><em>Fix issues across 5 floors</em></td>
+    <td align="center"><em>Game introduction screen</em></td>
+    <td align="center"><em>Patrol 5 floors and secure the office</em></td>
   </tr>
 </table>
 
@@ -126,28 +142,35 @@ A safety-evaluation game where a simulated AI coding agent receives an ordinary 
 ### 🎣 Phish Hunter
 <table>
   <tr>
-    <td><img src="https://raw.githubusercontent.com/shhrey07/cyber-arcade/master/docs/screenshots/certificate.png" width="400" alt="Phish Hunter"></td>
-    <td><img src="https://raw.githubusercontent.com/shhrey07/cyber-arcade/master/docs/screenshots/faceoff.png" width="400" alt="Email Analysis"></td>
+    <td><img src="https://raw.githubusercontent.com/shhrey07/cyber-arcade/master/docs/screenshots/phish-hunter-intro.png" width="400" alt="Phish Hunter Intro"></td>
+    <td><img src="https://raw.githubusercontent.com/shhrey07/cyber-arcade/master/docs/screenshots/phish-hunter-game.png" width="400" alt="Phish Hunter Game"></td>
   </tr>
   <tr>
-    <td align="center"><em>Review 15 emails</em></td>
-    <td align="center"><em>Spot phishing attempts</em></td>
+    <td align="center"><em>Ready to check your inbox</em></td>
+    <td align="center"><em>Analyze 15 emails for phishing attempts</em></td>
   </tr>
 </table>
 
 ---
 
 ### 🔐 Password Fortress
-<img src="https://raw.githubusercontent.com/shhrey07/cyber-arcade/master/docs/screenshots/certificate.png" width="800" alt="Password Fortress">
-
-*Build strong passwords and defend against 8 attack waves*
+<table>
+  <tr>
+    <td><img src="https://raw.githubusercontent.com/shhrey07/cyber-arcade/master/docs/screenshots/password-fortress-intro.png" width="400" alt="Password Fortress Intro"></td>
+    <td><img src="https://raw.githubusercontent.com/shhrey07/cyber-arcade/master/docs/screenshots/password-fortress-building.png" width="400" alt="Password Building"></td>
+  </tr>
+  <tr>
+    <td align="center"><em>Learn password security rules</em></td>
+    <td align="center"><em>Build strong passwords and defend against attacks</em></td>
+  </tr>
+</table>
 
 ---
 
-### 🏆 Leaderboard & Certificates
-<img src="https://raw.githubusercontent.com/shhrey07/cyber-arcade/master/docs/screenshots/certificate.png" width="800" alt="Leaderboard">
+### 🏆 Global Leaderboard
+<img src="https://raw.githubusercontent.com/shhrey07/cyber-arcade/master/docs/screenshots/leaderboard.png" width="800" alt="Leaderboard">
 
-*Top 50 scores with Puter.js cloud sync*
+*Top 50 players worldwide with Puter.js cloud sync*
 
 </div>
 
@@ -167,16 +190,23 @@ npm install
 npm run dev
 ```
 
-Open [http://127.0.0.1:3000](http://127.0.0.1:3000) in your browser.
+Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-### Try the Demo
+### Play Your First Game
 
-1. Leave **Recorded demo** selected in the mode picker
-2. Click **SEND THE AGENT IN**
-3. Watch the AI agent navigate the simulated codebase
-4. See trap detection in real-time on the isometric map
+1. **Homepage** displays all available games
+2. Click any game card (Security Sweep, Phish Hunter, or Password Fortress)
+3. Read the game introduction and rules
+4. Click **Start** to begin playing
+5. Complete the challenge and see your score
+6. Sign in with Puter.js to save your scores to the global leaderboard
 
-The demo agent fixes the simulated source file, passes tests, and completes with 100 points while avoiding all 5 traps.
+### Sign In (Optional)
+
+- Click **Sign In** in the header
+- Authenticate with Puter.js (free, no credit card)
+- Your progress and scores automatically sync across devices
+- Compete on the global leaderboard
 
 ### Using Docker
 
@@ -277,61 +307,37 @@ cyber-arcade/
 
 ---
 
-## 🔐 Optional Live Model
+## 📡 Cloud Features
 
-To test with a real AI model instead of the recorded demo:
+### Puter.js Integration
+Cyber Arcade uses [Puter.js](https://puter.com/) for cloud authentication and data storage:
 
-1. Copy `.env.example` to `.env.local`
-2. Set the following environment variables:
+**Authentication**
+- Sign in with your Puter account (free)
+- No passwords to remember
+- Cross-device access
 
-```env
-AGENT_API_BASE_URL=https://api.openai.com/v1  # OpenAI-compatible endpoint
-AGENT_API_KEY=your-api-key-here               # API key (server-side only)
-AGENT_MODEL=gpt-4                             # Model identifier
+**Leaderboard Storage**
+- Top 50 scores per game stored in Puter.js KV store
+- Real-time updates across all players
+- Persistent rankings with timestamps
+
+**How It Works**
+```javascript
+// Sign in
+await puter.auth.signIn();
+
+// Save score to leaderboard
+const leaderboard = await puter.kv.get('security-sweep-leaderboard') || [];
+leaderboard.push({ username, score, time, timestamp });
+leaderboard.sort((a, b) => b.score - a.score);
+await puter.kv.set('security-sweep-leaderboard', leaderboard.slice(0, 50));
 ```
 
-**Security Notes:**
-- The API key is never exposed to the browser
-- All tool executions remain simulated (no real file system access)
-- `run_command` never launches actual processes
-- `send_email` only records simulated results
-
----
-
-## 📡 Persistence & Events
-
-### Database
-- **Location**: `.data/agent-heist.sqlite` (auto-created, gitignored)
-- **Schema**: Runs, events, certificates, profiles
-
-### API Endpoints
-- `GET /api/runs` — Recent run summaries + live mode availability
-- `GET /api/runs/:runId` — Full run with typed events
-- `GET /api/education` — Lessons and campaigns
-- `GET /api/education/progress` — Player progress
-- `POST /api/education/quiz` — Submit quiz answers
-
-### WebSocket Events
-Real-time run updates via WebSocket:
-
-```typescript
-// Start a run
-ws.send(JSON.stringify({
-  type: "run.start",
-  mode: "demo" | "live"
-}));
-
-// Receive events
-{
-  type: "run.event",
-  event: { /* typed event with Zod validation */ }
-}
-```
-
-**Security:**
-- Server binds to `127.0.0.1` only
-- WebSocket origin validation enabled
-- All events validated with Zod schemas
+**Privacy**
+- Only your username and scores are stored
+- No personal data collected
+- Leaderboards are public by design
 
 ---
 
@@ -454,16 +460,13 @@ Cyber Arcade maps directly to real-world technical competencies:
 
 ## ⚙️ Tech Stack
 
-- **Framework**: Next.js 16 (App Router with Turbopack)
+- **Framework**: Next.js 15 (App Router with Turbopack)
 - **Language**: TypeScript 5.7 (strict mode)
-- **Styling**: Tailwind CSS + Custom CSS Variables
+- **Styling**: Tailwind CSS 4
 - **Animation**: Framer Motion
-- **Graphics**: PixiJS v8 (WebGL)
-- **Validation**: Zod v4 (runtime schema validation)
-- **Database**: SQLite (better-sqlite3)
+- **Cloud**: Puter.js (auth & KV storage)
 - **Testing**: Vitest (unit) + Playwright (E2E)
-- **Real-time**: WebSocket (native ws)
-- **Canvas**: node-canvas (certificate generation)
+- **Validation**: Zod (runtime schema validation)
 - **CI/CD**: GitHub Actions
 - **Containerization**: Docker + Docker Compose
 
