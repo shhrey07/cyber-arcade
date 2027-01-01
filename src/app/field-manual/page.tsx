@@ -495,7 +495,7 @@ export default function FieldManualPage() {
       const data = await response.json();
       setProfile(data.profile);
       setCampaigns(data.campaignProgress);
-    } catch (error) {
+    } catch {
       // console.error("Failed to fetch progress:", error);
     } finally {
       setLoading(false);
@@ -610,7 +610,7 @@ export default function FieldManualPage() {
               </h2>
             </div>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(350px, 1fr))", gap: "24px" }}>
-              {campaigns.map((campaign, index) => (
+              {campaigns.map((campaign) => (
                 <CampaignCard key={campaign.campaignId} campaign={campaign} onSelect={() => handleCampaignSelect(campaign)} />
               ))}
             </div>

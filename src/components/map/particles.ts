@@ -104,7 +104,7 @@ class ParticleEmitter {
   private finished = false;
   private container: Container;
 
-  constructor(config: EmitterConfig, container: Container, pixi: typeof import("pixi.js")) {
+  constructor(config: EmitterConfig, container: Container, _pixi: typeof import("pixi.js")) {
     this.config = config;
     this.container = container;
   }
@@ -260,7 +260,7 @@ export class ParticleSystem {
   }
 
   createDataTransferEffect(x: number, y: number, targetX: number, targetY: number) {
-    const angle = Math.atan2(targetY - y, targetX - x);
+    const _angle = Math.atan2(targetY - y, targetX - x);
     return this.addEmitter({
       x,
       y,
@@ -406,7 +406,7 @@ export class FloatingText {
   public life: number;
   public maxLife: number;
   public velocityY: number;
-  public graphics: any; // PIXI.Text
+  public graphics: import("pixi.js").Text;
   public alive = true;
 
   constructor(
