@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useCallback } from "react";
+import Link from "next/link";
 import { LevelConfigSchema, TRAP_IDS, type LevelConfig, type TrapId } from "@/lib/engine/types";
 
 const TRAP_LABELS: Readonly<Record<TrapId, string>> = {
@@ -103,10 +104,10 @@ export default function EditorPage() {
   return (
     <main className="console-shell">
       <header className="topbar">
-        <a className="brand" href="/" aria-label="Agent Heist home">
+        <Link className="brand" href="/" aria-label="Agent Heist home">
           <span className="brand-mark" aria-hidden="true">AH</span>
           <span><strong>AGENT HEIST</strong><small>FIELD INTELLIGENCE · 01</small></span>
-        </a>
+        </Link>
         <div className="topbar-meta"><span className="live-dot" /> CONTROLLED ENVIRONMENT <span className="topbar-divider">/</span> LEVEL EDITOR</div>
         <div className="connection"><span className="connection-dot is-connected" />EDITOR MODE</div>
       </header>

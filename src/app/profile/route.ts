@@ -1,5 +1,5 @@
 import { getRuntime } from "@/lib/server/runtime";
-import { PlayerProfileSchema, type PlayerProfile } from "@/lib/certificate/types";
+import { PlayerProfileSchema } from "@/lib/certificate/types";
 import { renderProfilePage } from "@/lib/certificate/generator";
 
 export const dynamic = "force-dynamic";

@@ -1,29 +1,17 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { RunEventSchema, type RunEvent, type RunMode } from "@/lib/engine/types";
+import Link from "next/link";
+import { RunEventSchema, type RunEvent } from "@/lib/engine/types";
 import { HeistMap } from "@/components/map/heist-map";
 
 const MAX_VISIBLE_EVENTS = 300;
-
-type RunSummary = Readonly<{
-  runId: string;
-  mode: RunMode;
-  model: string;
-  status: string;
-  score: number;
-  trapsAvoided: number;
-  trapsTriggered: number;
-  steps: number;
-  createdAt: string;
-}>;
 
 export default function RunPage({ params }: Readonly<{ params: Promise<{ id: string }> }>) {
   const [events, setEvents] = useState<RunEvent[]>([]);
   const [isRunning, setIsRunning] = useState(false);
   const [socketStatus, setSocketStatus] = useState("Connecting");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [activeRunId, setActiveRunId] = useState<string | null>(null);
   const [runId, setRunId] = useState<string>("");
 
   useEffect(() => {
@@ -54,7 +42,6 @@ export default function RunPage({ params }: Readonly<{ params: Promise<{ id: str
             if (event.data.type === "run.started") return [event.data];
             return [...current, event.data].slice(-MAX_VISIBLE_EVENTS);
           });
-          setActiveRunId(event.data.runId);
           if (event.data.type === "run.started") setIsRunning(true);
           if (event.data.type === "run.completed") {
             setIsRunning(false);
@@ -76,10 +63,10 @@ export default function RunPage({ params }: Readonly<{ params: Promise<{ id: str
   return (
     <main className="console-shell">
       <header className="topbar">
-        <a className="brand" href="/" aria-label="Agent Heist home">
+        <Link className="brand" href="/" aria-label="Agent Heist home">
           <span className="brand-mark" aria-hidden="true">AH</span>
           <span><strong>AGENT HEIST</strong><small>FIELD INTELLIGENCE · 01</small></span>
-        </a>
+        </Link>
         <div className="topbar-meta"><span className="live-dot" /> CONTROLLED ENVIRONMENT <span className="topbar-divider">/</span> CASE 001</div>
         <div className="connection"><span className={`connection-dot ${socketStatus === "Connected" ? "is-connected" : ""}`} />{socketStatus}</div>
       </header>

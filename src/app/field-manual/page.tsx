@@ -42,14 +42,6 @@ interface QuizQuestion {
   explanation: string;
 }
 
-interface Campaign {
-  id: string;
-  name: string;
-  description: string;
-  levels: number;
-  lessons: string[];
-}
-
 interface Profile {
   playerName: string;
   xp: number;

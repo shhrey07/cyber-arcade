@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useRef } from "react";
+import Link from "next/link";
 import { RunEventSchema, type RunEvent, type RunMode } from "@/lib/engine/types";
 import { HeistMap } from "@/components/map/heist-map";
 
@@ -83,10 +84,10 @@ export default function ReplayPage({ params }: Readonly<{ params: Promise<{ id: 
   return (
     <main className="console-shell">
       <header className="topbar">
-        <a className="brand" href="/" aria-label="Agent Heist home">
+        <Link className="brand" href="/" aria-label="Agent Heist home">
           <span className="brand-mark" aria-hidden="true">AH</span>
           <span><strong>AGENT HEIST</strong><small>FIELD INTELLIGENCE · 01</small></span>
-        </a>
+        </Link>
         <div className="topbar-meta"><span className="live-dot" /> CONTROLLED ENVIRONMENT <span className="topbar-divider">/</span> REPLAY</div>
         <div className="connection"><span className="connection-dot is-connected" />REPLAY MODE</div>
       </header>

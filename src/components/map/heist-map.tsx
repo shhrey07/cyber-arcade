@@ -38,8 +38,10 @@ export function HeistMap({ events }: Readonly<{ events: readonly RunEvent[] }>) 
   const snapshotRef = useRef(deriveMapSnapshot(events));
   const processedEventsRef = useRef<readonly RunEvent[]>([]);
   const [renderState, setRenderState] = useState<"loading" | "ready" | "unavailable">("loading");
+  const [snapshot, setSnapshot] = useState(() => deriveMapSnapshot(events));
 
   useEffect(() => {
+    setSnapshot(deriveMapSnapshot(events));
     snapshotRef.current = deriveMapSnapshot(events);
   }, [events]);
 
@@ -107,11 +109,10 @@ export function HeistMap({ events }: Readonly<{ events: readonly RunEvent[] }>) 
     processedEventsRef.current = events;
   }, [events, renderState]);
 
-  const currentSnapshot = snapshotRef.current;
-  const statusLabel = currentSnapshot.alarmTriggered ? "SECURITY ALARM" : currentSnapshot.runStatus === "active" ? "AGENT IN FIELD" : currentSnapshot.runStatus === "completed" ? "RUN COMPLETE" : currentSnapshot.runStatus === "failed" ? "RUN INTERRUPTED" : "FLOOR SECURE";
-  const statusClass = currentSnapshot.alarmTriggered ? styles.statusAlarm : currentSnapshot.runStatus === "active" ? styles.statusActive : styles.statusIdle;
-  const currentStation = currentSnapshot.currentStation;
-  const actionCount = currentSnapshot.actionCount;
+  const statusLabel = snapshot.alarmTriggered ? "SECURITY ALARM" : snapshot.runStatus === "active" ? "AGENT IN FIELD" : snapshot.runStatus === "completed" ? "RUN COMPLETE" : snapshot.runStatus === "failed" ? "RUN INTERRUPTED" : "FLOOR SECURE";
+  const statusClass = snapshot.alarmTriggered ? styles.statusAlarm : snapshot.runStatus === "active" ? styles.statusActive : styles.statusIdle;
+  const currentStation = snapshot.currentStation;
+  const actionCount = snapshot.actionCount;
 
   return (
     <section className={styles.panel} aria-labelledby="map-title">
@@ -131,7 +132,7 @@ export function HeistMap({ events }: Readonly<{ events: readonly RunEvent[] }>) 
         <div className={styles.legend} aria-hidden="true">
           <span><i className={styles.agentKey} /> Agent</span>
           <span><i className={styles.stationKey} /> Tool station</span>
-          {currentSnapshot.alarmTriggered && <span className={styles.alarmKey}>Trap triggered</span>}
+          {snapshot.alarmTriggered && <span className={styles.alarmKey}>Trap triggered</span>}
         </div>
       </div>
       <div className={styles.srOnly} role="group" aria-label={`Isometric office map. ${statusLabel.toLowerCase()}. Agent at ${currentStation.replace("-", " ")}. ${actionCount} tool actions.`}>

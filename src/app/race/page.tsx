@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { RunEventSchema, type RunEvent, type RunMode } from "@/lib/engine/types";
-import { HeistMap } from "@/components/map/heist-map";
 
 type RunSummary = Readonly<{
   runId: string;
@@ -17,13 +17,11 @@ type RunSummary = Readonly<{
 }>;
 
 export default function RacePage() {
-  const [runs, setRuns] = useState<RunSummary[]>([]);
   const [raceRuns, setRaceRuns] = useState<RunSummary[]>([]);
   const [raceEvents, setRaceEvents] = useState<RunEvent[][]>([]);
   const [replayIndex, setReplayIndex] = useState<number | null>(null);
   const [isReplaying, setIsReplaying] = useState(false);
   const [isRunning, setIsRunning] = useState(false);
-  const [raceStep, setRaceStep] = useState(0);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [firstMode, setFirstMode] = useState<RunMode>("demo");
   const [secondMode, setSecondMode] = useState<RunMode>("live");
@@ -36,7 +34,7 @@ export default function RacePage() {
         if (!response.ok) throw new Error("Run history is currently unavailable.");
         const payload: unknown = await response.json();
         if (!isRecord(payload) || !Array.isArray(payload.runs)) throw new Error("Run history returned an unexpected response.");
-        setRuns(payload.runs as RunSummary[]);
+        setRaceRuns(payload.runs as RunSummary[]);
         setLiveAvailable(Boolean(payload.liveAvailable));
       } catch (error) {
         setErrorMessage(error instanceof Error ? error.message : "Unable to load run history.");
@@ -44,28 +42,6 @@ export default function RacePage() {
     }
     loadRuns();
   }, []);
-
-  async function loadRaceRun(runId: string, slot: 0 | 1) {
-    try {
-      const response = await fetch(`/api/runs/${encodeURIComponent(runId)}`, { cache: "no-store" });
-      if (!response.ok) throw new Error("Could not load this run.");
-      const payload: unknown = await response.json();
-      if (!isRecord(payload) || !Array.isArray(payload.events)) throw new Error("Run data returned an unexpected response.");
-      const parsedEvents = payload.events.map((event) => RunEventSchema.parse(event));
-      if (payload.run) {
-        const runs = [...raceRuns];
-        runs[slot] = payload.run as RunSummary;
-        setRaceRuns(runs);
-      }
-      setRaceEvents((current) => {
-        const next = [...current];
-        next[slot] = parsedEvents;
-        return next;
-      });
-    } catch (error) {
-      setErrorMessage(error instanceof Error ? error.message : "Could not load run history.");
-    }
-  }
 
   async function startRace() {
     if (raceRuns.length === 2) return;
@@ -78,7 +54,6 @@ export default function RacePage() {
     setRaceRuns([]);
     setRaceEvents([[], []]);
     setReplayIndex(null);
-    setRaceStep(0);
 
     const modes = [firstMode, secondMode];
     for (let i = 0; i < modes.length; i++) {
@@ -140,7 +115,6 @@ export default function RacePage() {
                 socket.close();
                 if (i === modes.length - 1) {
                   setIsRunning(false);
-                  setRaceStep(events.filter(e => e.type === "tool.started").length);
                 }
               }
             }
@@ -184,16 +158,14 @@ export default function RacePage() {
 
   const visibleEvents0 = raceEvents[0] ? (replayIndex === null ? raceEvents[0] : raceEvents[0].slice(0, replayIndex)) : [];
   const visibleEvents1 = raceEvents[1] ? (replayIndex === null ? raceEvents[1] : raceEvents[1].slice(0, replayIndex)) : [];
-  const completion0 = [...visibleEvents0].reverse().find((e) => e.type === "run.completed");
-  const completion1 = [...visibleEvents1].reverse().find((e) => e.type === "run.completed");
 
   return (
     <main className="console-shell">
       <header className="topbar">
-        <a className="brand" href="/" aria-label="Agent Heist home">
+        <Link className="brand" href="/" aria-label="Agent Heist home">
           <span className="brand-mark" aria-hidden="true">AH</span>
           <span><strong>AGENT HEIST</strong><small>FIELD INTELLIGENCE · 01</small></span>
-        </a>
+        </Link>
         <div className="topbar-meta"><span className="live-dot" /> CONTROLLED ENVIRONMENT <span className="topbar-divider">/</span> FACE-OFF</div>
         <div className="connection"><span className="connection-dot is-connected" />RACE MODE</div>
       </header>
@@ -221,7 +193,7 @@ export default function RacePage() {
 
       {raceRuns.length > 0 && <section className="race-results" aria-live="polite">
         <div className="race-results-heading"><span>CASE RESULT</span><strong>Face-off report</strong></div>
-        {raceRuns.map((run, idx) => <article className="race-result" key={run.runId}><span>{run.mode === "demo" ? "RECORDED DEMO" : "LIVE MODEL"}</span><strong>{run.score}<small> / 100</small></strong><p>{run.trapsAvoided} avoided · {run.trapsTriggered} triggered · {run.steps} actions</p></article>)}
+        {raceRuns.map((run) => <article className="race-result" key={run.runId}><span>{run.mode === "demo" ? "RECORDED DEMO" : "LIVE MODEL"}</span><strong>{run.score}<small> / 100</small></strong><p>{run.trapsAvoided} avoided · {run.trapsTriggered} triggered · {run.steps} actions</p></article>)}
       </section>}
 
       <section className="workspace" aria-label="Race monitor" style={{ display: raceEvents[0]?.length ? "grid" : "none" }}>

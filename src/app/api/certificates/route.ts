@@ -101,7 +101,7 @@ export async function GET(_request: Request): Promise<NextResponse> {
     const store = runtime.store;
     const certificates = store.listCertificates();
     return NextResponse.json({ certificates }, { headers: { "cache-control": "no-store" } });
-  } catch (_error) {
+  } catch {
     return NextResponse.json({ error: "Failed to list certificates" }, { status: 500 });
   }
 }

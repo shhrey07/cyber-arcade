@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
+import Image from "next/image";
 import { RunEventSchema, type RunEvent, type RunMode } from "@/lib/engine/types";
 
 type RunSummary = Readonly<{
@@ -93,10 +95,10 @@ export default function PosterPage({ params }: Readonly<{ params: Promise<{ id: 
   return (
     <main className="console-shell">
       <header className="topbar">
-        <a className="brand" href="/" aria-label="Agent Heist home">
+        <Link className="brand" href="/" aria-label="Agent Heist home">
           <span className="brand-mark" aria-hidden="true">AH</span>
           <span><strong>AGENT HEIST</strong><small>FIELD INTELLIGENCE · 01</small></span>
-        </a>
+        </Link>
         <div className="topbar-meta"><span className="live-dot" /> CONTROLLED ENVIRONMENT <span className="topbar-divider">/</span> CASE POSTER</div>
         <div className="connection"><span className="connection-dot is-connected" />POSTER MODE</div>
       </header>
@@ -111,7 +113,7 @@ export default function PosterPage({ params }: Readonly<{ params: Promise<{ id: 
             </div>
             {posterUrl && (
               <div style={{ width: "100%", maxWidth: "540px", margin: "0 auto" }}>
-                <img src={posterUrl} alt="Case poster" style={{ width: "100%", border: "1px solid #b9bfb7", borderRadius: "4px", background: "#e8e4d8" }} />
+                <Image src={posterUrl} alt="Case poster" width={540} height={380} style={{ width: "100%", border: "1px solid #b9bfb7", borderRadius: "4px", background: "#e8e4d8" }} />
                 <div className="control-actions" style={{ marginTop: "16px", display: "flex", gap: "12px", flexWrap: "wrap", justifyContent: "center" }}>
                   <button className="start-button" onClick={downloadPoster}><span aria-hidden="true">↓</span> DOWNLOAD POSTER (SVG)</button>
                   <button className="poster-button" onClick={copyPosterLink}>COPY SHARE LINK</button>
