@@ -115,11 +115,6 @@ jobs:
       - name: Install Playwright browsers
         run: npx playwright install --with-deps chromium
 
-      - name: Start application
-        run: |
-          npm run start &
-          sleep 20
-
       - name: Run E2E tests
         run: npm run test:e2e
 
