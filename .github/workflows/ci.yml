@@ -28,8 +28,14 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
           cache: 'npm'
 
+      - name: Install system dependencies
+        run: sudo apt-get update && sudo apt-get install -y python3 make g++ libcairo2-dev libpango1.0-dev libjpeg-dev libgif-dev
+
       - name: Install dependencies
         run: npm ci --frozen-lockfile --legacy-peer-deps
+
+      - name: Rebuild native modules
+        run: npm rebuild
 
       - name: Run ESLint
         run: npm run lint -- --max-warnings 100
@@ -51,8 +57,14 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
           cache: 'npm'
 
+      - name: Install system dependencies
+        run: sudo apt-get update && sudo apt-get install -y python3 make g++ libcairo2-dev libpango1.0-dev libjpeg-dev libgif-dev
+
       - name: Install dependencies
         run: npm ci --frozen-lockfile --legacy-peer-deps
+
+      - name: Rebuild native modules
+        run: npm rebuild
 
       - name: Run tests
         run: npm test -- --pool=threads
@@ -73,8 +85,14 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
           cache: 'npm'
 
+      - name: Install system dependencies
+        run: sudo apt-get update && sudo apt-get install -y python3 make g++ libcairo2-dev libpango1.0-dev libjpeg-dev libgif-dev
+
       - name: Install dependencies
         run: npm ci --frozen-lockfile --legacy-peer-deps
+
+      - name: Rebuild native modules
+        run: npm rebuild
 
       - name: Build application
         run: npm run build
