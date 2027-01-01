@@ -2,11 +2,12 @@ name: CI/CD Pipeline
 
 on:
   push:
-    branches: [main, develop]
+    branches: [main, master, develop]
   pull_request:
-    branches: [main, develop]
+    branches: [main, master, develop]
   release:
     types: [published]
+  workflow_dispatch:
 
 env:
   NODE_VERSION: '20'
@@ -82,8 +83,6 @@ jobs:
 
       - name: Build application
         run: npm run build
-        env:
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
 
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4

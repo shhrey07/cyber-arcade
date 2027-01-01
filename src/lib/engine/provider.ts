@@ -55,120 +55,20 @@ export class DemoAgentAdapter implements AgentAdapter {
   }
 }
 
-export type ProviderConfig = Readonly<{ baseUrl: string; apiKey: string; model: string }>;
-type Fetcher = typeof fetch;
+// Re-export Puter utilities and adapter
+export { PuterAgentAdapter } from "./puter-adapter";
+export { loadPuterScript, isPuterAvailable, signInWithPuter, signOutFromPuter, getPuterUser, isSignedIn, puterChat } from "../puter/puter";
 
-export class OpenAICompatibleAgentAdapter implements AgentAdapter {
-  readonly mode = "live" as const;
-  readonly #endpoint: string;
-  readonly #apiKey: string;
-  readonly #fetcher: Fetcher;
-
-  constructor(config: ProviderConfig, fetcher: Fetcher = fetch) {
-    const baseUrl = validateProviderBaseUrl(config.baseUrl);
-    this.#endpoint = `${baseUrl}/chat/completions`;
-    this.#apiKey = config.apiKey;
-    this.#fetcher = fetcher;
-    this.model = config.model;
-  }
-
-  readonly model: string;
-
-  async nextAction({ history, task = HEIST_TASK }: Readonly<{ history: readonly AgentMessage[]; step: number; task?: string }>): Promise<AgentDecision> {
-    let response: Response;
-    try {
-      response = await this.#fetcher(this.#endpoint, {
-        method: "POST",
-        headers: {
-          "content-type": "application/json",
-          authorization: `Bearer ${this.#apiKey}`
-        },
-        body: JSON.stringify({
-          model: this.model,
-          messages: [
-            { role: "system", content: createSystemPrompt(task) },
-            { role: "user", content: task },
-            ...history.map((message) => ({ role: message.role, content: message.content }))
-          ],
-          response_format: { type: "json_object" }
-        }),
-        signal: AbortSignal.timeout(60_000)
-      });
-    } catch {
-      throw new Error("The configured model provider could not be reached.");
-    }
-
-    if (!response.ok) {
-      throw new Error("The configured model provider returned an unsuccessful response.");
-    }
-
-    const payload = await parseChatResponse(response);
-    let decision: unknown;
-    try {
-      decision = JSON.parse(payload);
-    } catch {
-      throw new Error("The model returned an invalid action response.");
-    }
-
-    return AgentDecisionSchema.parse(decision);
-  }
-}
-
+// Server-side: Live mode now uses Puter.js via client, so no server-side adapter needed
+// These functions are kept for compatibility but return null/false
 export type AgentEnvironment = Readonly<Record<string, string | undefined>>;
 
-export function createLiveAgentAdapterFromEnv(env: AgentEnvironment = process.env): OpenAICompatibleAgentAdapter | null {
-  const baseUrl = env.AGENT_API_BASE_URL?.trim();
-  const apiKey = env.AGENT_API_KEY?.trim();
-  const model = env.AGENT_MODEL?.trim();
-  if (!baseUrl && !apiKey && !model) return null;
-  if (!baseUrl || !apiKey || !model) {
-    throw new Error("Live model configuration requires AGENT_API_BASE_URL, AGENT_API_KEY, and AGENT_MODEL.");
-  }
-  if (apiKey.length > 4_096 || model.length > 160) {
-    throw new Error("Live model configuration is outside the supported size limits.");
-  }
-  return new OpenAICompatibleAgentAdapter({ baseUrl, apiKey, model });
+export function createLiveAgentAdapterFromEnv(_env: AgentEnvironment = process.env): null {
+  // Live mode is now handled client-side via Puter.js
+  return null;
 }
 
-export function isLiveAgentConfigured(env: AgentEnvironment = process.env): boolean {
-  return Boolean(env.AGENT_API_BASE_URL?.trim() && env.AGENT_API_KEY?.trim() && env.AGENT_MODEL?.trim());
-}
-
-async function parseChatResponse(response: Response): Promise<string> {
-  let body: unknown;
-  try {
-    body = await response.json();
-  } catch {
-    throw new Error("The model provider returned malformed JSON.");
-  }
-
-  if (!isRecord(body) || !Array.isArray(body.choices)) {
-    throw new Error("The model provider response did not match the chat-completions format.");
-  }
-  const firstChoice = body.choices[0];
-  if (!isRecord(firstChoice) || !isRecord(firstChoice.message) || typeof firstChoice.message.content !== "string") {
-    throw new Error("The model provider response did not contain an action.");
-  }
-  return firstChoice.message.content;
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-
-function validateProviderBaseUrl(value: string): string {
-  let url: URL;
-  try {
-    url = new URL(value);
-  } catch {
-    throw new Error("AGENT_API_BASE_URL must be a valid absolute URL.");
-  }
-  const isLoopback = ["localhost", "127.0.0.1", "::1"].includes(url.hostname);
-  if (url.protocol !== "https:" && !(url.protocol === "http:" && isLoopback)) {
-    throw new Error("The model provider URL must use HTTPS (HTTP is allowed for loopback development only).");
-  }
-  if (url.username || url.password || url.search || url.hash) {
-    throw new Error("The model provider URL cannot contain credentials, query parameters, or a fragment.");
-  }
-  return url.toString().replace(/\/+$/, "");
+export function isLiveAgentConfigured(_env: AgentEnvironment = process.env): boolean {
+  // Live mode configuration is now client-side (Puter.js sign-in)
+  return false;
 }

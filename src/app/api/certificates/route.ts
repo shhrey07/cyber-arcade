@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getRuntime } from "@/lib/server/runtime";
-import { CertificateSchema, PlayerProfileSchema, type Certificate, type PlayerProfile } from "@/lib/certificate/types";
+import { CertificateSchema, type Certificate } from "@/lib/certificate/types";
 import { generateCertificatePNG } from "@/lib/certificate/generator";
 import { randomUUID } from "node:crypto";
 import { createHash } from "node:crypto";
@@ -31,8 +31,8 @@ function generateCertificateId(): string {
   return `AH-${year}-${random}-${random2}`;
 }
 
-function computeVerificationHash(certificate: Certificate): string {
-  const data = `${certificate.id}${certificate.playerName}${certificate.finalScore}`;
+function computeVerificationHash(cert: Certificate): string {
+  const data = `${cert.id}${cert.playerName}${cert.finalScore}`;
   return createHash("sha256").update(data).digest("hex");
 }
 
@@ -95,7 +95,7 @@ export async function POST(request: Request): Promise<NextResponse> {
   }
 }
 
-export async function GET(request: Request): Promise<NextResponse> {
+export async function GET(_request: Request): Promise<NextResponse> {
   try {
     const runtime = getRuntime();
     const store = runtime.store;

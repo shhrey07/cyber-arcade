@@ -13,9 +13,9 @@ updates:
       timezone: "UTC"
     open-pull-requests-limit: 10
     reviewers:
-      - "shhrey"
+      - "shhrey07"
     assignees:
-      - "shhrey"
+      - "shhrey07"
     labels:
       - "dependencies"
       - "npm"
@@ -64,9 +64,9 @@ updates:
       timezone: "UTC"
     open-pull-requests-limit: 5
     reviewers:
-      - "shhrey"
+      - "shhrey07"
     assignees:
-      - "shhrey"
+      - "shhrey07"
     labels:
       - "dependencies"
       - "github-actions"
@@ -84,9 +84,9 @@ updates:
       timezone: "UTC"
     open-pull-requests-limit: 3
     reviewers:
-      - "shhrey"
+      - "shhrey07"
     assignees:
-      - "shhrey"
+      - "shhrey07"
     labels:
       - "dependencies"
       - "docker"

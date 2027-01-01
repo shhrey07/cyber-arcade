@@ -103,17 +103,9 @@ async function handleClientMessage(context: MessageContext): Promise<void> {
   if (command.mode === "demo") {
     adapter = new DemoAgentAdapter();
   } else {
-    try {
-      adapter = runtime.createLiveAdapter();
-    } catch (error) {
-      console.error("Live model configuration is invalid:", error);
-      sendSocketError(context.client, "Live model configuration is incomplete. Check server settings and retry.");
-      return;
-    }
-    if (!adapter) {
-      sendSocketError(context.client, "Live mode is unavailable until the server has a provider URL, API key, and model configured.");
-      return;
-    }
+    // Live mode is handled client-side via Puter.js
+    sendSocketError(context.client, "Live mode is only available with Puter.js authentication in the browser. Use demo mode instead.");
+    return;
   }
 
   context.setRunActive(true);
