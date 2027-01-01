@@ -2,7 +2,7 @@
 # Multi-stage build for production optimization
 
 # Base image
-FROM node:20-alpine AS base
+FROM node:26-alpine AS base
 
 # Install dependencies only when needed
 FROM base AS deps
