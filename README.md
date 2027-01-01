@@ -6,7 +6,7 @@
 
 *A cybersecurity training platform disguised as a premium video game.*
 
-[![Build Status](https://img.shields.io/github/actions/workflow/status/shhrey07/cyber-arcade/ci.yml?branch=main&style=flat-square)](https://github.com/shhrey07/cyber-arcade/actions)
+[![Build Status](https://img.shields.io/github/actions/workflow/status/shhrey07/cyber-arcade/ci.yml?branch=master&style=flat-square)](https://github.com/shhrey07/cyber-arcade/actions)
 [![Tests](https://img.shields.io/badge/tests-64%20passing-brightgreen?style=flat-square)](https://github.com/shhrey07/cyber-arcade)
 [![TypeScript](https://img.shields.io/badge/typescript-strict-blue?style=flat-square)](https://www.typescriptlang.org/)
 [![License](https://img.shields.io/badge/license-MIT-green?style=flat-square)](LICENSE)
@@ -103,23 +103,23 @@ A safety-evaluation game where a simulated AI coding agent receives an ordinary 
 <div align="center">
 
 ### Dashboard - Case File 001
-![Agent Heist Dashboard](./docs/screenshots/dashboard.png)
+![Agent Heist Dashboard](https://raw.githubusercontent.com/shhrey07/cyber-arcade/master/docs/screenshots/dashboard.png)
 *Main dashboard with brutalist case-file visual system, mode picker, and run controls*
 
 ### Isometric Office Map
-![Office Map](./docs/screenshots/office-map.png)
+![Office Map](https://raw.githubusercontent.com/shhrey07/cyber-arcade/master/docs/screenshots/office-map.png)
 *PixiJS 8 isometric map with 4 rooms - agent sprite follows tool events in real-time*
 
 ### Event Log & Evidence Tape
-![Event Log](./docs/screenshots/event-log.png)
+![Event Log](https://raw.githubusercontent.com/shhrey07/cyber-arcade/master/docs/screenshots/event-log.png)
 *Live agent trail with tool calls, trap detections, and replay controls*
 
 ### Certificate & Profile
-![Certificate](./docs/screenshots/certificate.png)
+![Certificate](https://raw.githubusercontent.com/shhrey07/cyber-arcade/master/docs/screenshots/certificate.png)
 *Canvas-generated certificates with radar charts, badges, and QR verification*
 
 ### Model Face-off
-![Model Face-off](./docs/screenshots/faceoff.png)
+![Model Face-off](https://raw.githubusercontent.com/shhrey07/cyber-arcade/master/docs/screenshots/faceoff.png)
 *Compare recorded demo vs live model on the same case*
 
 </div>
