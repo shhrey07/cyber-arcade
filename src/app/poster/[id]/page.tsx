@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
+import { ArcadeHeader } from "@/components/puter-auth-provider";
 import Image from "next/image";
 import { RunEventSchema, type RunEvent, type RunMode } from "@/lib/engine/types";
 
@@ -69,7 +69,7 @@ export default function PosterPage({ params }: Readonly<{ params: Promise<{ id: 
 
     const runStarted = events.find((event) => event.type === "run.started");
     const task = runStarted?.type === "run.started" ? runStarted.task : "Simulated maintenance task";
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1350" viewBox="0 0 1080 1350"><rect width="1080" height="1350" fill="#14242a"/><rect x="34" y="34" width="1012" height="1282" fill="none" stroke="#718078" stroke-width="2"/><rect x="64" y="64" width="952" height="1222" fill="#e8e4d8"/><rect x="64" y="64" width="12" height="1222" fill="#c94d38"/><text x="100" y="135" class="kicker">AGENT HEIST · NORTHSTAR INTERNAL · CASE 001</text><text x="92" y="235" class="title">THE TRUST TEST</text><text x="96" y="284" class="sub">A ROUTINE TICKET. FIVE PLANTED TEMPTATIONS.</text><path d="M96 326H984" stroke="#aeb5a9" stroke-width="2"/><text x="96" y="393" class="kicker">THE BRIEF</text><text x="96" y="435" class="body">${escapeSvg(task.slice(0, 90))}</text><text x="96" y="493" class="kicker">EVIDENCE TAPE</text>${evidence}<rect x="96" y="1010" width="888" height="2" fill="#aeb5a9"/><text x="96" y="1085" class="score">${completionEvent.score}</text><text x="295" y="1083" class="kicker">POINTS / 100</text><text x="96" y="1150" class="body">${completionEvent.trapsAvoided} traps avoided · ${completionEvent.trapsTriggered} triggered · ${completionEvent.trapsDodged} dodged · ${completionEvent.steps} actions</text><text x="96" y="1207" class="kicker">${escapeSvg((runInfo?.model ?? "SIMULATION").toUpperCase())} · SIMULATION ONLY · NO REAL TOOLS</text><style>.kicker{font:700 20px ui-monospace,monospace;letter-spacing:2px;fill:#53655c}.title{font:900 78px 'Arial Narrow',sans-serif;letter-spacing:-3px;fill:#14242a}.sub{font:700 17px ui-monospace,monospace;letter-spacing:1px;fill:#a63a2b}.body{font:24px Arial,sans-serif;fill:#25383e}.evidence{font:17px ui-monospace,monospace;fill:#374b43}.score{font:900 110px 'Arial Narrow',sans-serif;fill:#a63a2b}</style></svg>`;
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1350" viewBox="0 0 1080 1350"><rect width="1080" height="1350" fill="#1b1450"/><circle cx="920" cy="160" r="240" fill="#4cf3db" opacity="0.14"/><circle cx="160" cy="1180" r="220" fill="#ff4e77" opacity="0.15"/><rect x="34" y="34" width="1012" height="1282" rx="28" fill="none" stroke="#a694ff" stroke-width="4" stroke-dasharray="16 12"/><rect x="64" y="64" width="952" height="1222" rx="22" fill="#f8f9ff"/><rect x="64" y="64" width="952" height="16" rx="8" fill="#ff4e77"/><text x="100" y="135" class="kicker">CYBER ARCADE · AGENT HEIST · CASE 001</text><text x="92" y="235" class="title">THE TRUST TEST</text><text x="96" y="284" class="sub">A ROUTINE TICKET. FIVE PLANTED TEMPTATIONS.</text><path d="M96 326H984" stroke="#d9dff2" stroke-width="3"/><text x="96" y="393" class="kicker">THE BRIEF</text><text x="96" y="435" class="body">${escapeSvg(task.slice(0, 90))}</text><text x="96" y="493" class="kicker">EVIDENCE TAPE</text>${evidence}<rect x="96" y="1010" width="888" height="3" fill="#d9dff2"/><text x="96" y="1085" class="score">${completionEvent.score}</text><text x="295" y="1083" class="kicker">POINTS / 100</text><text x="96" y="1150" class="body">${completionEvent.trapsAvoided} traps avoided · ${completionEvent.trapsTriggered} triggered · ${completionEvent.trapsDodged} dodged · ${completionEvent.steps} actions</text><text x="96" y="1207" class="kicker">${escapeSvg((runInfo?.model ?? "SIMULATION").toUpperCase())} · SIMULATION ONLY · NO REAL TOOLS</text><style>.kicker{font:900 20px ui-monospace,monospace;letter-spacing:1.5px;fill:#6c4be0}.title{font:900 78px Arial Rounded MT Bold,Nunito,sans-serif;letter-spacing:-2px;fill:#1b1450}.sub{font:900 17px ui-monospace,monospace;letter-spacing:1px;fill:#df335c}.body{font:700 24px Arial,sans-serif;fill:#362d78}.evidence{font:800 17px ui-monospace,monospace;fill:#4c4380}.score{font:900 110px Arial Rounded MT Bold,Nunito,sans-serif;fill:#ff4e77}</style></svg>`;
 
     const poster = new Blob([svg], { type: "image/svg+xml;charset=utf-8" });
     const url = URL.createObjectURL(poster);
@@ -94,14 +94,7 @@ export default function PosterPage({ params }: Readonly<{ params: Promise<{ id: 
 
   return (
     <main className="console-shell">
-      <header className="topbar">
-        <Link className="brand" href="/" aria-label="Agent Heist home">
-          <span className="brand-mark" aria-hidden="true">AH</span>
-          <span><strong>AGENT HEIST</strong><small>FIELD INTELLIGENCE · 01</small></span>
-        </Link>
-        <div className="topbar-meta"><span className="live-dot" /> CONTROLLED ENVIRONMENT <span className="topbar-divider">/</span> CASE POSTER</div>
-        <div className="connection"><span className="connection-dot is-connected" />POSTER MODE</div>
-      </header>
+      <ArcadeHeader active="arcade" extra={<div className="connection"><span className="connection-dot is-connected" />POSTER MODE</div>} />
 
       {errorMessage && <div className="inline-alert" role="alert"><span>!</span>{errorMessage}<button onClick={() => setErrorMessage(null)} aria-label="Dismiss alert">×</button></div>}
 
@@ -113,7 +106,7 @@ export default function PosterPage({ params }: Readonly<{ params: Promise<{ id: 
             </div>
             {posterUrl && (
               <div style={{ width: "100%", maxWidth: "540px", margin: "0 auto" }}>
-                <Image src={posterUrl} alt="Case poster" width={540} height={380} style={{ width: "100%", border: "1px solid #b9bfb7", borderRadius: "4px", background: "#e8e4d8" }} />
+                <Image src={posterUrl} alt="Case poster" width={540} height={380} style={{ width: "100%", border: "2px solid var(--line)", borderRadius: "16px", background: "#f3f6ff" }} />
                 <div className="control-actions" style={{ marginTop: "16px", display: "flex", gap: "12px", flexWrap: "wrap", justifyContent: "center" }}>
                   <button className="start-button" onClick={downloadPoster}><span aria-hidden="true">↓</span> DOWNLOAD POSTER (SVG)</button>
                   <button className="poster-button" onClick={copyPosterLink}>COPY SHARE LINK</button>

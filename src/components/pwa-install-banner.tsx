@@ -5,15 +5,15 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useInstallPrompt, useOnlineStatus, useUpdateNotification } from "./pwa-provider";
 
 const COLORS = {
-  bg: "#0b1215",
-  panel: "#14242a",
-  panelBorder: "#2d4147",
-  text: "#e8e4d8",
-  textMuted: "#7a8c8f",
-  accent: "#c94d38",
-  accentGold: "#d4a843",
-  line: "#2d4147",
-  green: "#2d8a3e",
+  bg: "#f3f6ff",
+  panel: "#ffffff",
+  panelBorder: "#d9dff2",
+  text: "#1b1450",
+  textMuted: "#6b6696",
+  accent: "#ff4e77",
+  accentGold: "#ffb52b",
+  line: "#d9dff2",
+  green: "#19b879",
 };
 
 export function PWAInstallBanner() {

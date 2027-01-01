@@ -1,76 +1,78 @@
-// Puter.js global script loader for Cyber Arcade
-// This script loads Puter.js globally and provides helper functions for authentication
+// Puter.js global loader + auth / AI helpers (docs: https://docs.puter.com)
+// Users sign in with their Puter account to run the live AI agent and claim certificates.
+
+export type PuterUser = Readonly<{ username: string; email?: string; uuid?: string }>;
+
+type PuterChatResponse = {
+  message?: { content?: unknown } | unknown;
+  choices?: Array<{ message?: { content?: unknown } }>;
+  text?: string;
+};
 
 declare global {
   interface Window {
-    puter: {
+    puter?: {
       auth: {
-        signIn: () => Promise<void>;
+        signIn: (options?: { attempt_temp_user_creation?: boolean; request_auth?: boolean }) => Promise<unknown>;
         signOut: () => Promise<void>;
-        isSignedIn: () => Promise<boolean>;
-        getUser: () => Promise<{ username: string; email: string }>;
+        isSignedIn: () => Promise<boolean> | boolean;
+        getUser: () => Promise<PuterUser>;
       };
       ai: {
-        chat: (prompt: string, options?: { model?: string; stream?: boolean }) => Promise<string | AsyncIterable<string>>;
-        txt2img: (prompt: string, testMode?: boolean) => Promise<string>;
-        txt2speech: (text: string) => Promise<Blob>;
-        speech2txt: (audio: Blob) => Promise<string>;
-        img2txt: (imageUrl: string) => Promise<string>;
-        txt2vid: (prompt: string) => Promise<string>;
-        realtime: (options?: Record<string, unknown>) => Promise<unknown>;
+        chat: (
+          prompt: string | Array<{ role: string; content: string }>,
+          options?: { model?: string; stream?: boolean; temperature?: number; max_tokens?: number }
+        ) => Promise<string | PuterChatResponse | AsyncIterable<unknown>>;
       };
     };
   }
 }
 
-// Load Puter.js script
+const PUTER_SCRIPT_URL = "https://js.puter.com/v2/";
+
 export async function loadPuterScript(): Promise<boolean> {
   if (typeof window === "undefined") return false;
-
-  if (window.puter) {
-    console.log("Puter.js already loaded");
-    return true;
-  }
+  if (window.puter?.auth) return true;
 
   return new Promise((resolve) => {
-    const script = document.createElement("script");
-    script.src = "https://js.puter.com/v3.js";
-    script.async = true;
-    script.defer = true;
-    script.onload = () => {
-      console.log("Puter.js loaded successfully");
-      resolve(true);
+    const existing = document.querySelector<HTMLScriptElement>(`script[src="${PUTER_SCRIPT_URL}"]`);
+    const script = existing ?? document.createElement("script");
+    if (!existing) {
+      script.src = PUTER_SCRIPT_URL;
+      script.async = true;
+      script.defer = true;
+      document.head.appendChild(script);
+    }
+    const settle = (ok: boolean): void => {
+      script.removeEventListener("load", onLoad);
+      script.removeEventListener("error", onError);
+      resolve(ok);
     };
-    script.onerror = () => {
-      console.error("Failed to load Puter.js");
-      resolve(false);
-    };
-    document.head.appendChild(script);
+    const onLoad = (): void => settle(Boolean(window.puter?.auth));
+    const onError = (): void => settle(false);
+    if (window.puter?.auth) return resolve(true);
+    script.addEventListener("load", onLoad);
+    script.addEventListener("error", onError);
   });
 }
 
-// Check Puter availability
 export async function isPuterAvailable(): Promise<boolean> {
-  if (typeof window === "undefined") return false;
-  await loadPuterScript();
-  return window.puter && window.puter.auth ? true : false;
+  return loadPuterScript();
 }
 
-// Sign in with Puter
-export async function signInWithPuter(): Promise<boolean> {
-  if (typeof window === "undefined") return false;
+export async function signInWithPuter(): Promise<PuterUser | null> {
+  if (typeof window === "undefined" || !window.puter) return null;
   try {
     await window.puter.auth.signIn();
-    return true;
+    return await getPuterUser();
   } catch (error) {
     console.error("Puter sign-in failed:", error);
-    return false;
+    return null;
   }
 }
 
-// Sign out from Puter
 export async function signOutFromPuter(): Promise<void> {
-  if (typeof window === "undefined") return;
+  if (typeof window === "undefined" || !window.puter) return;
   try {
     await window.puter.auth.signOut();
   } catch (error) {
@@ -78,59 +80,62 @@ export async function signOutFromPuter(): Promise<void> {
   }
 }
 
-// Get current Puter user
-export async function getPuterUser(): Promise<{ username: string; email: string } | null> {
-  if (typeof window === "undefined") return null;
+export async function getPuterUser(): Promise<PuterUser | null> {
+  if (typeof window === "undefined" || !window.puter?.auth) return null;
   try {
     const user = await window.puter.auth.getUser();
-    return user || null;
-  } catch (error) {
-    console.error("Failed to get Puter user:", error);
+    return user && typeof user.username === "string" ? user : null;
+  } catch {
     return null;
   }
 }
 
-// Check if user is signed in
 export async function isSignedIn(): Promise<boolean> {
-  if (typeof window === "undefined") return false;
+  if (typeof window === "undefined" || !window.puter?.auth) return false;
   try {
-    return await window.puter.auth.isSignedIn();
-  } catch (error) {
-    console.error("Failed to check Puter sign-in status:", error);
+    return Boolean(await window.puter.auth.isSignedIn());
+  } catch {
     return false;
   }
 }
 
-// AI chat wrapper for Puter
+function extractText(value: unknown): string {
+  if (typeof value === "string") return value;
+  if (Array.isArray(value)) return value.map(extractText).join("");
+  if (value && typeof value === "object") {
+    const record = value as Record<string, unknown>;
+    if (typeof record.text === "string") return record.text;
+    if (typeof record.content === "string") return record.content;
+    if (Array.isArray(record.content)) return extractText(record.content);
+  }
+  return "";
+}
+
 export async function puterChat(
-  prompt: string,
+  prompt: string | Array<{ role: string; content: string }>,
   options: { model?: string; stream?: boolean } = {}
 ): Promise<string> {
-  if (typeof window === "undefined") {
-    throw new Error("Puter chat only available in browser");
+  if (typeof window === "undefined" || !window.puter?.ai) {
+    throw new Error("Puter.js is not loaded. Sign in with Puter to use the live model.");
   }
 
-  if (!window.puter) {
-    throw new Error("Puter.js not loaded");
-  }
+  const result = await window.puter.ai.chat(prompt, {
+    model: options.model || "gpt-6-luna",
+    stream: false
+  });
 
-  try {
-    const result = await window.puter.ai.chat(prompt, {
-      model: options.model || "gpt-6-luna",
-      stream: options.stream || false,
-    });
-
-    if (typeof result === "string") {
-      return result;
-    } else {
-      // Handle streaming response
-      let fullResponse = "";
-      for await (const chunk of result) {
-        fullResponse += chunk;
-      }
-      return fullResponse;
+  if (typeof result === "string") return result;
+  if (Symbol.asyncIterator in Object(result)) {
+    let full = "";
+    for await (const chunk of result as AsyncIterable<unknown>) {
+      full += extractText(chunk);
     }
-  } catch (error) {
-    throw new Error(`Puter AI chat failed: ${error instanceof Error ? error.message : "Unknown error"}`);
+    return full;
   }
+  const response = result as PuterChatResponse;
+  const fromMessage = extractText(response?.message);
+  if (fromMessage) return fromMessage;
+  const fromChoices = extractText(response?.choices?.[0]?.message);
+  if (fromChoices) return fromChoices;
+  return extractText(response);
 }

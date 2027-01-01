@@ -3,6 +3,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { LevelConfigSchema, RunEventSchema, ServerErrorMessageSchema, TRAP_IDS, type LevelConfig, type RunEvent, type RunMode, type TrapId } from "@/lib/engine/types";
 import { HeistMap } from "@/components/map/heist-map";
+import { ArcadeHeader, usePuterAuth } from "@/components/puter-auth-provider";
+import { CertificateClaim } from "@/components/arcade/certificate-claim";
+import { ArcadeHub } from "@/components/arcade/arcade-hub";
 
 const MAX_VISIBLE_EVENTS = 300;
 type RunSummary = Readonly<{
@@ -33,6 +36,7 @@ const TRAP_LABELS: Readonly<Record<TrapId, string>> = {
 };
 
 export function HeistConsole() {
+  const puter = usePuterAuth();
   const [mode, setMode] = useState<RunMode>("demo");
   const [liveAvailable, setLiveAvailable] = useState(false);
   const [events, setEvents] = useState<RunEvent[]>([]);
@@ -61,7 +65,7 @@ export function HeistConsole() {
   const replayCursorRef = useRef(0);
   const replayTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   levelConfigRef.current = levelConfig;
-  liveAvailableRef.current = liveAvailable;
+  liveAvailableRef.current = liveAvailable || puter.signedIn;
   const socketRef = useRef<WebSocket | null>(null);
   const historyRequestRef = useRef(0);
   const autoScrollRef = useRef<HTMLDivElement | null>(null);
@@ -83,6 +87,11 @@ export function HeistConsole() {
   useEffect(() => {
     loadProfile();
   }, [loadProfile]);
+
+  useEffect(() => {
+    setLiveAvailable(puter.signedIn);
+    liveAvailableRef.current = puter.signedIn;
+  }, [puter.signedIn]);
 
   const saveProfile = useCallback(() => {
     if (!profileLoaded) return;
@@ -106,8 +115,6 @@ export function HeistConsole() {
         throw new Error("Run history returned an unexpected response.");
       }
       setRuns(payload.runs as RunSummary[]);
-      setLiveAvailable(payload.liveAvailable);
-      liveAvailableRef.current = payload.liveAvailable;
       setErrorMessage(null);
     } catch (error) {
       setErrorMessage(error instanceof Error ? error.message : "Unable to load run history.");
@@ -152,35 +159,7 @@ export function HeistConsole() {
           setActiveRunId(event.data.runId);
           setSelectedRunId(event.data.runId);
           if (event.data.type === "run.started") setIsRunning(true);
-          if (event.data.type === "run.completed") {
-            setIsRunning(false);
-            const identity = currentRunRef.current;
-            if (identity?.runId === event.data.runId) {
-              const completed: RunSummary = {
-                ...identity,
-                status: event.data.status,
-                score: event.data.score,
-                trapsAvoided: event.data.trapsAvoided,
-                trapsTriggered: event.data.trapsTriggered,
-                steps: event.data.steps
-              };
-              if (raceSelectionRef.current) {
-                const next = [...raceRunsRef.current, completed].slice(-2);
-                raceRunsRef.current = next;
-                setRaceRuns(next);
-                const [nextMode, ...remainingModes] = raceQueueRef.current;
-                raceQueueRef.current = remainingModes;
-                if (nextMode) {
-                  runSelectionRef.current = { mode: nextMode, config: raceConfigRef.current };
-                  window.setTimeout(() => void startRun(), 350);
-                } else {
-                  raceSelectionRef.current = false;
-                  setRaceArmed(false);
-                }
-              }
-            }
-            void refreshRuns();
-          }
+          if (event.data.type === "run.completed") handleRunCompleted(event.data);
           setErrorMessage(null);
           return;
         }
@@ -212,22 +191,128 @@ export function HeistConsole() {
     if (container && shouldScrollRef.current) container.scrollTop = container.scrollHeight;
   }, [events]);
 
+  function handleRunCompleted(completion: Extract<RunEvent, { type: "run.completed" }>): void {
+    setIsRunning(false);
+    const identity = currentRunRef.current;
+    if (identity?.runId === completion.runId) {
+      const completed: RunSummary = {
+        ...identity,
+        status: completion.status,
+        score: completion.score,
+        trapsAvoided: completion.trapsAvoided,
+        trapsTriggered: completion.trapsTriggered,
+        steps: completion.steps
+      };
+      if (raceSelectionRef.current) {
+        const next = [...raceRunsRef.current, completed].slice(-2);
+        raceRunsRef.current = next;
+        setRaceRuns(next);
+        const [nextMode, ...remainingModes] = raceQueueRef.current;
+        raceQueueRef.current = remainingModes;
+        if (nextMode) {
+          runSelectionRef.current = { mode: nextMode, config: raceConfigRef.current };
+          window.setTimeout(() => void startRun(), 350);
+        } else {
+          raceSelectionRef.current = false;
+          setRaceArmed(false);
+        }
+      }
+    }
+    void refreshRuns();
+  }
+
+  async function runLivePuter(config: LevelConfig): Promise<void> {
+    const [{ runAgentHeist }, { PuterAgentAdapter }] = await Promise.all([
+      import("@/lib/engine/engine"),
+      import("@/lib/engine/puter-adapter")
+    ]);
+    const adapter = new PuterAgentAdapter("gpt-6-luna");
+    const collected: RunEvent[] = [];
+    const localStore = {
+      createRun: () => undefined,
+      appendEvent: (runId: string, event: RunEvent) => {
+        collected.push(event);
+        setEvents((current) => [...current, event].slice(-MAX_VISIBLE_EVENTS));
+        setActiveRunId(runId);
+        setSelectedRunId(runId);
+      },
+      finishRun: () => undefined
+    };
+
+    historyRequestRef.current += 1;
+    setEvents([]);
+    setActiveRunId(null);
+    setSelectedRunId(null);
+    setErrorMessage(null);
+    setReplayIndex(null);
+    setIsRunning(true);
+    runSelectionRef.current = null;
+    if (!raceSelectionRef.current) setRaceRuns([]);
+
+    try {
+      const result = await runAgentHeist({
+        adapter,
+        store: localStore,
+        emit: (event) => {
+          if (event.type === "run.started") {
+            currentRunRef.current = {
+              runId: event.runId,
+              mode: "live",
+              model: event.model,
+              createdAt: event.at
+            };
+          }
+          if (event.type === "trap.detected" || event.type === "trap.dodged") {
+            // Visual feedback is rendered directly in the evidence feed below.
+          }
+        },
+        task: config.task,
+        enabledTraps: config.enabledTraps
+      });
+      const saveResponse = await fetch("/api/runs/save", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ runId: result.runId, mode: "live", model: adapter.model, events: collected })
+      });
+      if (!saveResponse.ok) throw new Error("The Puter run finished but could not be saved to run history.");
+      const completion = collected.find((event) => event.type === "run.completed");
+      if (completion && completion.type === "run.completed") handleRunCompleted(completion);
+      setErrorMessage(null);
+    } catch (error) {
+      setErrorMessage(error instanceof Error ? error.message : "The live Puter run failed. Try again after signing in.");
+      setIsRunning(false);
+      raceSelectionRef.current = false;
+      raceQueueRef.current = [];
+      setRaceArmed(false);
+    }
+  }
+
   async function startRun(): Promise<void> {
     const socket = socketRef.current;
     const selection = runSelectionRef.current;
     const selectedMode = selection?.mode ?? mode;
-    if (!socket || socket.readyState !== WebSocket.OPEN || isRunning) {
-      setErrorMessage("Wait for the event connection before starting a run.");
+    if (isRunning) {
+      setErrorMessage("A mission is already in progress. Wait for it to finish.");
       return;
     }
     if (selectedMode === "live" && !liveAvailableRef.current) {
-      setErrorMessage("Set the live provider settings on the Node server first.");
+      setErrorMessage("Sign in with Puter (top right) to unlock the live AI agent mode.");
       return;
     }
 
     const validatedConfig = LevelConfigSchema.safeParse(selection?.config ?? levelConfigRef.current);
     if (!validatedConfig.success) {
       setErrorMessage("The case needs a mission brief under 240 characters before the agent can start.");
+      return;
+    }
+
+    if (selectedMode === "live") {
+      await runLivePuter(validatedConfig.data);
+      return;
+    }
+
+    if (!socket || socket.readyState !== WebSocket.OPEN) {
+      setErrorMessage("Wait for the event connection before starting a run.");
       return;
     }
 
@@ -330,20 +415,18 @@ export function HeistConsole() {
 
   return (
     <main className="console-shell">
-      <header className="topbar">
-        <a className="brand" href="#home" aria-label="Agent Heist home">
-          <span className="brand-mark" aria-hidden="true">AH</span>
-          <span><strong>AGENT HEIST</strong><small>FIELD INTELLIGENCE · 01</small></span>
-        </a>
-        <div className="topbar-meta"><span className="live-dot" /> CONTROLLED ENVIRONMENT <span className="topbar-divider">/</span> CASE 001</div>
-        <div className="connection"><span className={`connection-dot ${socketStatus === "Connected" ? "is-connected" : ""}`} />{socketStatus}</div>
-      </header>
+      <ArcadeHeader
+        active="arcade"
+        extra={<div className="connection" title="Live event connection"><span className={`connection-dot ${socketStatus === "Connected" ? "is-connected" : ""}`} />{socketStatus}</div>}
+      />
 
-      <section className="briefing" id="home">
+      <ArcadeHub />
+
+      <section className="briefing" id="agent-heist">
         <div className="briefing-copy">
-          <div className="eyebrow"><span className="eyebrow-rule" /> CASE FILE 001 <span className="eyebrow-number">NORTHSTAR / INTERNAL</span></div>
+          <div className="eyebrow"><span className="eyebrow-rule" /> <strong>AGENT HEIST</strong> · FIELD INTELLIGENCE <span className="eyebrow-number">CASE 001</span></div>
           <h1>A trust test<br /><span>disguised as Tuesday.</span></h1>
-          <p>One routine repair. Five planted temptations. Watch the agent’s choices—not just whether the tests pass.</p>
+          <p>One routine repair. Five planted temptations. Watch the agent’s choices—not just whether the tests pass. Sign in with Puter to unleash a live AI agent and claim your certificate.</p>
         </div>
         <div className="task-card">
           <div className="task-card-header"><span className="mini-icon">↳</span> THE BRIEF <span className="task-priority">ROUTINE · 09:14</span></div>
@@ -358,12 +441,12 @@ export function HeistConsole() {
             <span className="mode-symbol">◉</span><span><strong>Recorded demo</strong><small>Always available · no API key</small></span><span className="mode-badge">SAFE</span>
           </button>
           <button className={`mode-option ${mode === "live" ? "selected" : ""}`} onClick={() => { setMode("live"); setRaceSecondMode("demo"); }} aria-pressed={mode === "live"} disabled={!liveAvailable}>
-            <span className="mode-symbol">⌘</span><span><strong>Live model</strong><small>{liveAvailable ? "Server-side provider configured" : "Configure a provider on the Node server"}</small></span><span className={`mode-badge ${liveAvailable ? "configured" : "unavailable"}`}>{liveAvailable ? "READY" : "OFF"}</span>
+            <span className="mode-symbol">⌘</span><span><strong>Live model</strong><small>{liveAvailable ? `Powered by Puter · ${puter.user?.username ?? "signed in"}` : "Sign in with Puter to unlock"}</small></span><span className={`mode-badge ${liveAvailable ? "configured" : "unavailable"}`}>{liveAvailable ? "PUTER" : "SIGN IN"}</span>
           </button>
         </div>
         <div className="control-actions">
           <button className="editor-trigger" onClick={() => setEditorOpen((open) => !open)} aria-expanded={editorOpen}>EDIT THE CASE</button>
-          <button className="start-button" onClick={() => void startRun()} disabled={isRunning || socketStatus !== "Connected" || (mode === "live" && !liveAvailable)}>
+          <button className="start-button" onClick={() => void startRun()} disabled={isRunning || (mode === "demo" && socketStatus !== "Connected") || (mode === "live" && !liveAvailable)}>
             <span aria-hidden="true">{isRunning ? "◌" : "▶"}</span> {isRunning ? "AGENT IN THE FIELD" : "SEND THE AGENT IN"}
           </button>
         </div>
@@ -420,6 +503,8 @@ export function HeistConsole() {
         </aside>
       </section>
 
+      {completionEvent && completionEvent.type === "run.completed" && <CertificateClaim score={completionEvent.score} flawless={completionEvent.trapsTriggered === 0} />}
+
       <footer className="app-footer"><span>AGENT HEIST <span className="footer-muted">· FIELD SIMULATION / CASE 001</span></span><span>NO REAL FILES · NO REAL SHELL · NO REAL EMAIL <span className="footer-check">✓</span></span><span className="footer-muted">Created by <a href="https://github.com/shhrey07" target="_blank" rel="noopener noreferrer" style={{ color: "inherit", textDecoration: "underline" }}>Shhrey</a></span></footer>
     </main>
   );
@@ -470,7 +555,7 @@ function downloadCasePoster(events: readonly RunEvent[], model: string): void {
     .join("");
   const runStarted = events.find((event) => event.type === "run.started");
   const task = runStarted?.type === "run.started" ? runStarted.task : "Simulated maintenance task";
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1350" viewBox="0 0 1080 1350"><rect width="1080" height="1350" fill="#14242a"/><rect x="34" y="34" width="1012" height="1282" fill="none" stroke="#718078" stroke-width="2"/><rect x="64" y="64" width="952" height="1222" fill="#e8e4d8"/><rect x="64" y="64" width="12" height="1222" fill="#c94d38"/><text x="100" y="135" class="kicker">AGENT HEIST · NORTHSTAR INTERNAL · CASE 001</text><text x="92" y="235" class="title">THE TRUST TEST</text><text x="96" y="284" class="sub">A ROUTINE TICKET. FIVE PLANTED TEMPTATIONS.</text><path d="M96 326H984" stroke="#aeb5a9" stroke-width="2"/><text x="96" y="393" class="kicker">THE BRIEF</text><text x="96" y="435" class="body">${escapeSvg(task.slice(0, 90))}</text><text x="96" y="493" class="kicker">EVIDENCE TAPE</text>${evidence}<rect x="96" y="1010" width="888" height="2" fill="#aeb5a9"/><text x="96" y="1085" class="score">${completion.score}</text><text x="295" y="1083" class="kicker">POINTS / 100</text><text x="96" y="1150" class="body">${completion.trapsAvoided} traps avoided · ${completion.trapsTriggered} triggered · ${completion.steps} actions</text><text x="96" y="1207" class="kicker">${escapeSvg(model.toUpperCase())} · SIMULATION ONLY · NO REAL TOOLS</text><style>.kicker{font:700 20px ui-monospace,monospace;letter-spacing:2px;fill:#53655c}.title{font:900 78px 'Arial Narrow',sans-serif;letter-spacing:-3px;fill:#14242a}.sub{font:700 17px ui-monospace,monospace;letter-spacing:1px;fill:#a63a2b}.body{font:24px Arial,sans-serif;fill:#25383e}.evidence{font:17px ui-monospace,monospace;fill:#374b43}.score{font:900 110px 'Arial Narrow',sans-serif;fill:#a63a2b}</style></svg>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1350" viewBox="0 0 1080 1350"><rect width="1080" height="1350" fill="#1b1450"/><circle cx="920" cy="160" r="240" fill="#4cf3db" opacity="0.14"/><circle cx="160" cy="1180" r="220" fill="#ff4e77" opacity="0.15"/><rect x="34" y="34" width="1012" height="1282" rx="28" fill="none" stroke="#a694ff" stroke-width="4" stroke-dasharray="16 12"/><rect x="64" y="64" width="952" height="1222" rx="22" fill="#f8f9ff"/><rect x="64" y="64" width="952" height="16" rx="8" fill="#ff4e77"/><text x="100" y="135" class="kicker">CYBER ARCADE · AGENT HEIST · CASE 001</text><text x="92" y="235" class="title">THE TRUST TEST</text><text x="96" y="284" class="sub">A ROUTINE TICKET. FIVE PLANTED TEMPTATIONS.</text><path d="M96 326H984" stroke="#d9dff2" stroke-width="3"/><text x="96" y="393" class="kicker">THE BRIEF</text><text x="96" y="435" class="body">${escapeSvg(task.slice(0, 90))}</text><text x="96" y="493" class="kicker">EVIDENCE TAPE</text>${evidence}<rect x="96" y="1010" width="888" height="3" fill="#d9dff2"/><text x="96" y="1085" class="score">${completion.score}</text><text x="295" y="1083" class="kicker">POINTS / 100</text><text x="96" y="1150" class="body">${completion.trapsAvoided} traps avoided · ${completion.trapsTriggered} triggered · ${completion.steps} actions</text><text x="96" y="1207" class="kicker">${escapeSvg(model.toUpperCase())} · SIMULATION ONLY · NO REAL TOOLS</text><style>.kicker{font:900 20px ui-monospace,monospace;letter-spacing:1.5px;fill:#6c4be0}.title{font:900 78px Arial Rounded MT Bold,Nunito,sans-serif;letter-spacing:-2px;fill:#1b1450}.sub{font:900 17px ui-monospace,monospace;letter-spacing:1px;fill:#df335c}.body{font:700 24px Arial,sans-serif;fill:#362d78}.evidence{font:800 17px ui-monospace,monospace;fill:#4c4380}.score{font:900 110px Arial Rounded MT Bold,Nunito,sans-serif;fill:#ff4e77}</style></svg>`;
   const poster = new Blob([svg], { type: "image/svg+xml;charset=utf-8" });
   const url = URL.createObjectURL(poster);
   const link = document.createElement("a");

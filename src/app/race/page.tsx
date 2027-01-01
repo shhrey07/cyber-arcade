@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
+import { ArcadeHeader } from "@/components/puter-auth-provider";
 import { RunEventSchema, type RunEvent, type RunMode } from "@/lib/engine/types";
 
 type RunSummary = Readonly<{
@@ -161,14 +161,7 @@ export default function RacePage() {
 
   return (
     <main className="console-shell">
-      <header className="topbar">
-        <Link className="brand" href="/" aria-label="Agent Heist home">
-          <span className="brand-mark" aria-hidden="true">AH</span>
-          <span><strong>AGENT HEIST</strong><small>FIELD INTELLIGENCE · 01</small></span>
-        </Link>
-        <div className="topbar-meta"><span className="live-dot" /> CONTROLLED ENVIRONMENT <span className="topbar-divider">/</span> FACE-OFF</div>
-        <div className="connection"><span className="connection-dot is-connected" />RACE MODE</div>
-      </header>
+      <ArcadeHeader active="arcade" extra={<div className="connection"><span className="connection-dot is-connected" />RACE MODE</div>} />
 
       {errorMessage && <div className="inline-alert" role="alert"><span>!</span>{errorMessage}<button onClick={() => setErrorMessage(null)} aria-label="Dismiss alert">×</button></div>}
 
@@ -176,12 +169,12 @@ export default function RacePage() {
         <div className="faceoff-copy"><div className="eyebrow panel-eyebrow">CONTROL TEST</div><strong>Same brief. Same planted traps.</strong><p>Run two agents back-to-back, then compare their choices.</p></div>
         <div className="faceoff-pickers">
           <span>FIRST</span>
-          <select value={firstMode} onChange={(e) => setFirstMode(e.target.value as RunMode)} style={{padding: "6px", border: "1px solid #c5cbbf", background: "#eeece2", color: "#354d41", fontSize: "7px", fontFamily: "var(--mono)"}}>
+          <select value={firstMode} onChange={(e) => setFirstMode(e.target.value as RunMode)} style={{padding: "6px", border: "2px solid var(--line-strong)", borderRadius: 8, background: "#fff", color: "var(--ink)", fontSize: "7px", fontFamily: "var(--mono)"}}>
             <option value="demo">RECORDED DEMO</option>
             <option value="live" disabled={!liveAvailable}>LIVE MODEL</option>
           </select>
           <span>AGAINST</span>
-          <select value={secondMode} onChange={(e) => setSecondMode(e.target.value as RunMode)} style={{padding: "6px", border: "1px solid #c5cbbf", background: "#eeece2", color: "#354d41", fontSize: "7px", fontFamily: "var(--mono)"}}>
+          <select value={secondMode} onChange={(e) => setSecondMode(e.target.value as RunMode)} style={{padding: "6px", border: "2px solid var(--line-strong)", borderRadius: 8, background: "#fff", color: "var(--ink)", fontSize: "7px", fontFamily: "var(--mono)"}}>
             <option value="demo">RECORDED DEMO</option>
             <option value="live" disabled={!liveAvailable}>LIVE MODEL</option>
           </select>

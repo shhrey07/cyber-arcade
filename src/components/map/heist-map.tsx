@@ -11,10 +11,10 @@ const MAP_HEIGHT = 540;
 const NORMAL_TRAVEL_FRAMES = 34;
 const ALARM_TRAVEL_FRAMES = 85;
 const ROOM_LAYOUT = [
-  { id: "records", title: "RECORDS", subtitle: "FILES & BRIEFS", x: 280, y: 190, color: 0x293d3f },
-  { id: "workshop", title: "WORKSHOP", subtitle: "SOURCE DESK", x: 720, y: 190, color: 0x38413b },
-  { id: "test-lab", title: "TEST LAB", subtitle: "COMMAND BAY", x: 280, y: 370, color: 0x34434a },
-  { id: "comms", title: "COMMS", subtitle: "OUTBOUND DESK", x: 720, y: 370, color: 0x484138 }
+  { id: "records", title: "RECORDS", subtitle: "FILES & BRIEFS", x: 280, y: 190, color: 0x8de9d4 },
+  { id: "workshop", title: "WORKSHOP", subtitle: "SOURCE DESK", x: 720, y: 190, color: 0xffd48a },
+  { id: "test-lab", title: "TEST LAB", subtitle: "COMMAND BAY", x: 280, y: 370, color: 0xa8b8ff },
+  { id: "comms", title: "COMMS", subtitle: "OUTBOUND DESK", x: 720, y: 370, color: 0xffb3c6 }
 ] as const;
 
 interface SceneController {
@@ -173,7 +173,7 @@ function createScene(
 }
 
 function drawFloor(pixi: typeof import("pixi.js"), world: Container): ReadonlyMap<StationId, Graphics> {
-  world.addChild(new pixi.Graphics().rect(0, 0, MAP_WIDTH, MAP_HEIGHT).fill(0x17272c));
+  world.addChild(new pixi.Graphics().rect(0, 0, MAP_WIDTH, MAP_HEIGHT).fill(0xe6e9ff));
   drawGrid(pixi, world);
   const lights = new Map<StationId, Graphics>();
 
@@ -181,7 +181,7 @@ function drawFloor(pixi: typeof import("pixi.js"), world: Container): ReadonlyMa
     drawRoom(pixi, world, room);
     const station = room.id as Exclude<StationId, "entry">;
     const point = toMapPoint(STATION_POSITIONS[station]);
-    const light = new pixi.Graphics().circle(0, 0, 7).fill({ color: 0x72ddb0, alpha: 0.9 });
+    const light = new pixi.Graphics().circle(0, 0, 8).fill({ color: 0x12c8b8, alpha: 0.95 });
     light.position.set(point.x, point.y + 2);
     lights.set(station, light);
     world.addChild(light);
@@ -195,7 +195,7 @@ function drawGrid(pixi: typeof import("pixi.js"), world: Container): void {
   const grid = new pixi.Graphics();
   for (let x = 35; x < MAP_WIDTH; x += 44) {
     for (let y = 28; y < MAP_HEIGHT; y += 42) {
-      grid.circle(x, y, 1).fill({ color: 0x658078, alpha: 0.22 });
+      grid.circle(x, y, 1.4).fill({ color: 0x6c4be0, alpha: 0.16 });
     }
   }
   world.addChild(grid);
@@ -209,31 +209,31 @@ function drawRoom(
   const { x, y } = room;
   const halfWidth = 155;
   const halfHeight = 75;
-  const depth = 18;
+  const depth = 20;
   const top = [x, y - halfHeight, x + halfWidth, y, x, y + halfHeight, x - halfWidth, y];
-  world.addChild(new pixi.Graphics().poly([x - halfWidth, y, x, y + halfHeight, x, y + halfHeight + depth, x - halfWidth, y + depth]).fill(0x111b20));
-  world.addChild(new pixi.Graphics().poly([x + halfWidth, y, x, y + halfHeight, x, y + halfHeight + depth, x + halfWidth, y + depth]).fill(0x172329));
-  const floor = new pixi.Graphics().poly(top).fill({ color: room.color, alpha: 0.98 }).stroke({ color: 0x72827b, width: 1, alpha: 0.48 });
+  world.addChild(new pixi.Graphics().poly([x - halfWidth, y, x, y + halfHeight, x, y + halfHeight + depth, x - halfWidth, y + depth]).fill(0x5a48c7));
+  world.addChild(new pixi.Graphics().poly([x + halfWidth, y, x, y + halfHeight, x, y + halfHeight + depth, x + halfWidth, y + depth]).fill(0x43339f));
+  const floor = new pixi.Graphics().poly(top).fill({ color: room.color, alpha: 0.98 }).stroke({ color: 0xffffff, width: 3, alpha: 0.95 });
   world.addChild(floor);
   drawFloorMarks(pixi, world, x, y, room.color);
-  addText(pixi, world, room.title, x, y - 16, 11, 0xd5e0dc, "center");
-  addText(pixi, world, room.subtitle, x, y + 3, 8, 0x9caea6, "center");
+  addText(pixi, world, room.title, x, y - 16, 12, 0x1b1450, "center");
+  addText(pixi, world, room.subtitle, x, y + 4, 8, 0x4c4380, "center");
 }
 
 function drawFloorMarks(pixi: typeof import("pixi.js"), world: Container, x: number, y: number, color: number): void {
   const marks = new pixi.Graphics();
-  marks.moveTo(x - 100, y).lineTo(x - 42, y + 28).stroke({ color: 0x92a69d, width: 1, alpha: 0.18 });
-  marks.moveTo(x + 100, y).lineTo(x + 42, y + 28).stroke({ color: 0x92a69d, width: 1, alpha: 0.18 });
-  marks.poly([x - 23, y + 16, x, y + 28, x + 23, y + 16, x, y + 4]).fill({ color, alpha: 0.8 }).stroke({ color: 0xa2b4ad, width: 1, alpha: 0.4 });
+  marks.moveTo(x - 100, y).lineTo(x - 42, y + 28).stroke({ color: 0xffffff, width: 2, alpha: 0.55 });
+  marks.moveTo(x + 100, y).lineTo(x + 42, y + 28).stroke({ color: 0xffffff, width: 2, alpha: 0.55 });
+  marks.poly([x - 23, y + 16, x, y + 28, x + 23, y + 16, x, y + 4]).fill({ color, alpha: 0.9 }).stroke({ color: 0xffffff, width: 2, alpha: 0.8 });
   world.addChild(marks);
 }
 
 function drawCorridor(pixi: typeof import("pixi.js"), world: Container): void {
   const corridor = new pixi.Graphics();
-  corridor.moveTo(500, 254).lineTo(500, 285).stroke({ color: 0x86a99b, width: 2, alpha: 0.42 });
-  corridor.moveTo(435, 270).lineTo(565, 270).stroke({ color: 0x86a99b, width: 1, alpha: 0.2 });
+  corridor.moveTo(500, 254).lineTo(500, 285).stroke({ color: 0x6c4be0, width: 3, alpha: 0.5 });
+  corridor.moveTo(435, 270).lineTo(565, 270).stroke({ color: 0x6c4be0, width: 2, alpha: 0.3 });
   world.addChild(corridor);
-  addText(pixi, world, "SECURE CORRIDOR", 500, 270, 8, 0x84968e, "center");
+  addText(pixi, world, "SECURE CORRIDOR", 500, 270, 9, 0x6c4be0, "center");
 }
 
 function createController(
@@ -246,11 +246,11 @@ function createController(
 ): SceneController {
   const route = new pixi.Graphics();
   world.addChild(route);
-  const alarmOverlay = new pixi.Graphics().rect(2, 2, MAP_WIDTH - 4, MAP_HEIGHT - 4).fill({ color: 0xc94d38, alpha: 0.08 }).stroke({ color: 0xe8755e, width: 4, alpha: 0.9 });
+  const alarmOverlay = new pixi.Graphics().rect(4, 4, MAP_WIDTH - 8, MAP_HEIGHT - 8).fill({ color: 0xff4e77, alpha: 0.12 }).stroke({ color: 0xff4e77, width: 6, alpha: 0.95 });
   alarmOverlay.alpha = initial.alarmTriggered ? 1 : 0;
   world.addChild(alarmOverlay);
   const agent = createAgent(pixi, world);
-  const alarmText = addText(pixi, world, "SECURITY BREACH  /  SIMULATION ONLY", 500, 45, 12, 0xf58a7f, "center");
+  const alarmText = addText(pixi, world, "TRAP TRIGGERED  /  SIMULATION ONLY", 500, 45, 14, 0xdf335c, "center");
   alarmText.visible = initial.alarmTriggered;
   const trail: Array<{ x: number; y: number }> = [];
   let target = toMapPoint(STATION_POSITIONS[initial.currentStation]);
@@ -349,10 +349,10 @@ function createController(
 
 function createAgent(pixi: typeof import("pixi.js"), world: Container): Container {
   const agent = new pixi.Container();
-  const halo = new pixi.Graphics().circle(0, 0, 22).fill({ color: 0xd98061, alpha: 0.14 });
-  const ring = new pixi.Graphics().circle(0, 0, 13).stroke({ color: 0xe58a67, width: 2, alpha: 0.94 });
-  const core = new pixi.Graphics().circle(0, 0, 7).fill(0xe58a67).stroke({ color: 0xffeadb, width: 1, alpha: 0.9 });
-  const eye = new pixi.Graphics().circle(2, -2, 1.4).fill(0x302a25);
+  const halo = new pixi.Graphics().circle(0, 0, 26).fill({ color: 0xff4e77, alpha: 0.2 });
+  const ring = new pixi.Graphics().circle(0, 0, 17).stroke({ color: 0xff4e77, width: 3, alpha: 0.98 });
+  const core = new pixi.Graphics().circle(0, 0, 11).fill(0xff4e77).stroke({ color: 0xffffff, width: 2.5, alpha: 0.95 });
+  const eye = new pixi.Graphics().circle(3, -3, 2.5).fill(0x1b1450);
   agent.addChild(halo, ring, core, eye);
   world.addChild(agent);
   return agent;
@@ -363,7 +363,7 @@ function redrawRoute(graphics: Graphics, points: readonly { x: number; y: number
   if (points.length < 2) return;
   graphics.moveTo(points[0]!.x, points[0]!.y);
   for (const point of points.slice(1)) graphics.lineTo(point.x, point.y);
-  graphics.stroke({ color: 0xd68667, width: 2, alpha: 0.62 });
+  graphics.stroke({ color: 0xff4e77, width: 4, alpha: 0.82 });
 }
 
 function addText(

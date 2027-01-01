@@ -4,15 +4,15 @@ import { useState, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 
 const COLORS = {
-  bg: "#0b1215",
-  panel: "#14242a",
-  panelBorder: "#2d4147",
-  text: "#e8e4d8",
-  textMuted: "#7a8c8f",
-  accent: "#c94d38",
-  accentGold: "#d4a843",
-  line: "#2d4147",
-  green: "#2d8a3e",
+  bg: "#f3f6ff",
+  panel: "#ffffff",
+  panelBorder: "#d9dff2",
+  text: "#1b1450",
+  textMuted: "#6b6696",
+  accent: "#ff4e77",
+  accentGold: "#ffb52b",
+  line: "#d9dff2",
+  green: "#19b879",
 };
 
 interface Lesson {
@@ -392,7 +392,7 @@ function LessonView({ lesson, onBack, profile }: { lesson: Lesson; onBack: () =>
                     background: Object.keys(quizAnswers).length < lesson.quiz.questions.length || submitting ? COLORS.line : COLORS.accentGold,
                     border: "none",
                     borderRadius: "4px",
-                    color: COLORS.bg,
+                    color: COLORS.text,
                     fontSize: "13px",
                     fontWeight: "bold",
                     textTransform: "uppercase",
@@ -557,8 +557,9 @@ export default function FieldManualPage() {
         <header style={{ marginBottom: "40px" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: "16px", marginBottom: "24px" }}>
             <div>
-              <div style={{ width: "60px", height: "60px", background: COLORS.accent, display: "flex", alignItems: "center", justifyContent: "center", fontWeight: "bold", fontSize: "24px", color: "#fff3e8", borderRadius: "4px", marginBottom: "12px" }}>
-                FM
+              <div style={{ width: "60px", height: "60px", background: COLORS.text, borderRadius: "16px", overflow: "hidden", marginBottom: "12px", boxShadow: "0 4px 0 #ff4e77" }}>
+{/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/icons/cyber-arcade-mark.svg" alt="Cyber Arcade" style={{ width: "100%", height: "100%" }} />
               </div>
               <h1 style={{ fontFamily: "'Arial Narrow', sans-serif", fontSize: "42px", fontWeight: "bold", letterSpacing: "1px", marginBottom: "4px" }}>
                 FIELD MANUAL

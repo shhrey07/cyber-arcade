@@ -4,18 +4,18 @@ import { useState, useRef, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 
 const COLORS = {
-  bg: "#0b1215",
-  panel: "#14242a",
-  panelBorder: "#2d4147",
-  text: "#e8e4d8",
-  textMuted: "#7a8c8f",
-  accent: "#c94d38",
-  accentGold: "#d4a843",
-  line: "#2d4147",
-  green: "#2d8a3e",
-  amber: "#d4a843",
-  red: "#c94d38",
-  blue: "#3a7bd5",
+  bg: "#f3f6ff",
+  panel: "#ffffff",
+  panelBorder: "#d9dff2",
+  text: "#1b1450",
+  textMuted: "#6b6696",
+  accent: "#ff4e77",
+  accentGold: "#ffb52b",
+  line: "#d9dff2",
+  green: "#19b879",
+  amber: "#ffb52b",
+  red: "#ff4e77",
+  blue: "#6c4be0",
 };
 
 interface TerminalLine {

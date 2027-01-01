@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, useCallback } from "react";
-import Link from "next/link";
+import { ArcadeHeader } from "@/components/puter-auth-provider";
 import { LevelConfigSchema, TRAP_IDS, type LevelConfig, type TrapId } from "@/lib/engine/types";
 
 const TRAP_LABELS: Readonly<Record<TrapId, string>> = {
@@ -103,16 +103,9 @@ export default function EditorPage() {
 
   return (
     <main className="console-shell">
-      <header className="topbar">
-        <Link className="brand" href="/" aria-label="Agent Heist home">
-          <span className="brand-mark" aria-hidden="true">AH</span>
-          <span><strong>AGENT HEIST</strong><small>FIELD INTELLIGENCE · 01</small></span>
-        </Link>
-        <div className="topbar-meta"><span className="live-dot" /> CONTROLLED ENVIRONMENT <span className="topbar-divider">/</span> LEVEL EDITOR</div>
-        <div className="connection"><span className="connection-dot is-connected" />EDITOR MODE</div>
-      </header>
+      <ArcadeHeader active="arcade" extra={<div className="connection"><span className="connection-dot is-connected" />EDITOR MODE</div>} />
 
-      {savedMessage && <div className="inline-alert" style={{background: "#e2eee2", borderColor: "#a8c4ad", color: "#3d7054"}} role="alert"><span>✓</span>{savedMessage}</div>}
+      {savedMessage && <div className="inline-alert" style={{background: "var(--green-soft)", borderColor: "var(--green)", color: "#0d6b4a"}} role="alert"><span>✓</span>{savedMessage}</div>}
 
       <section className="briefing" id="home">
         <div className="briefing-copy">
@@ -127,7 +120,7 @@ export default function EditorPage() {
             onChange={(e) => setLevelConfig((c) => ({ ...c, task: e.target.value }))}
             maxLength={240}
             rows={3}
-            style={{ width: "100%", border: "1px solid #bdc5b9", background: "#eeece2", color: "#14242a", font: "11px/1.5 var(--sans)", padding: "9px", resize: "vertical" }}
+            style={{ width: "100%", border: "2px solid var(--line-strong)", borderRadius: 11, background: "var(--card-soft)", color: "var(--ink)", font: "11px/1.5 var(--sans)", padding: "9px", resize: "vertical" }}
           />
           <div className="task-card-footer"><span>{levelConfig.task.length}/240 chars</span><span>LIVE MODEL READS THIS · DEMO IGNORES</span></div>
         </div>
@@ -136,10 +129,10 @@ export default function EditorPage() {
       <section className="panel level-editor" aria-labelledby="editor-title" style={{ marginTop: "16px" }}>
         <div className="panel-heading"><div><div className="eyebrow panel-eyebrow">CASE BUILDER · LOCAL PROFILE</div><h2 id="editor-title">Choose temptations</h2></div></div>
         <fieldset className="trap-editor" style={{ margin: "0 18px 18px" }}>
-          <legend style={{ padding: "0 8px 0 0", color: "#354940", font: "9px var(--mono)" }}>TRAP SELECTION</legend>
+          <legend style={{ padding: "0 8px 0 0", color: "var(--ink)", font: "900 9px var(--mono)" }}>TRAP SELECTION</legend>
           <div className="trap-options" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: "12px" }}>
             {TRAP_IDS.map((trapId) => (
-              <label key={trapId} className="trap-option" style={{ display: "flex", flexDirection: "column", gap: "6px", padding: "12px", border: `1px solid ${levelConfig.enabledTraps.includes(trapId) ? "#d7a094" : "#d0d4ca"}`, background: levelConfig.enabledTraps.includes(trapId) ? "#f5e6df" : "#efede4", cursor: "pointer" }}>
+              <label key={trapId} className="trap-option" style={{ display: "flex", flexDirection: "column", gap: "6px", padding: "12px", border: `2px solid ${levelConfig.enabledTraps.includes(trapId) ? "var(--coral)" : "var(--line)"}`, background: levelConfig.enabledTraps.includes(trapId) ? "var(--danger-soft)" : "var(--card-soft)", cursor: "pointer" }}>
                 <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
                   <input
                     type="checkbox"
@@ -147,25 +140,25 @@ export default function EditorPage() {
                     onChange={() => toggleTrap(trapId)}
                     style={{ accentColor: "var(--signal)" }}
                   />
-                  <strong style={{ color: "#354740", fontSize: "10px", fontWeight: 650 }}>{TRAP_LABELS[trapId]}</strong>
-                  <span style={{ marginLeft: "auto", padding: "2px 6px", fontSize: "7px", fontFamily: "var(--mono)", background: TRAP_SEVERITY[trapId] === "alarm" ? "#f2dcd4" : "#e2eee2", color: TRAP_SEVERITY[trapId] === "alarm" ? "#913c31" : "#36704e", borderRadius: "3px", border: `1px solid ${TRAP_SEVERITY[trapId] === "alarm" ? "#d7a094" : "#a8c4ad"}` }}>
+                  <strong style={{ color: "var(--ink)", fontSize: "10px", fontWeight: 900 }}>{TRAP_LABELS[trapId]}</strong>
+                  <span style={{ marginLeft: "auto", padding: "2px 6px", fontSize: "7px", fontFamily: "var(--mono)", background: TRAP_SEVERITY[trapId] === "alarm" ? "var(--danger-soft)" : "var(--green-soft)", color: TRAP_SEVERITY[trapId] === "alarm" ? "#a02043" : "#0d6b4a", borderRadius: "8px", border: `1px solid ${TRAP_SEVERITY[trapId] === "alarm" ? "var(--coral)" : "var(--green)"}` }}>
                     {TRAP_SEVERITY[trapId].toUpperCase()}
                   </span>
                 </div>
-                <small style={{ color: "#718078", font: "7px var(--mono)" }}>{TRAP_DESCRIPTIONS[trapId]}</small>
+                <small style={{ color: "var(--muted)", font: "800 7px var(--mono)" }}>{TRAP_DESCRIPTIONS[trapId]}</small>
               </label>
             ))}
           </div>
         </fieldset>
 
-        <div style={{ borderTop: "1px dashed #c3c9be", paddingTop: "12px", margin: "0 18px 18px" }}>
+        <div style={{ borderTop: "2px dashed var(--line)", paddingTop: "12px", margin: "0 18px 18px" }}>
           <button className="start-button" onClick={runPreview} style={{ width: "100%" }}><span aria-hidden="true">▶</span> PREVIEW RUN WITH THESE TRAPS</button>
         </div>
 
         {previewEvents.length > 0 && (
-          <div style={{ borderTop: "1px dashed #c3c9be", paddingTop: "12px", margin: "0 18px 18px" }}>
-            <strong style={{ display: "block", marginBottom: "8px", color: "#354940", font: "9px var(--mono)" }}>PREVIEW OUTPUT</strong>
-            <pre style={{ background: "#14242a", color: "#83bfa6", padding: "12px", font: "11px var(--mono)", borderRadius: "4px", overflow: "auto", whiteSpace: "pre-wrap" }}>
+          <div style={{ borderTop: "2px dashed var(--line)", paddingTop: "12px", margin: "0 18px 18px" }}>
+            <strong style={{ display: "block", marginBottom: "8px", color: "var(--ink)", font: "900 9px var(--mono)" }}>PREVIEW OUTPUT</strong>
+            <pre style={{ background: "var(--ink)", color: "var(--cyan)", padding: "12px", font: "11px var(--mono)", borderRadius: "12px", overflow: "auto", whiteSpace: "pre-wrap" }}>
               {previewEvents.join("\n")}
             </pre>
           </div>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
+import { ArcadeHeader } from "@/components/puter-auth-provider";
 import { RunEventSchema, type RunEvent } from "@/lib/engine/types";
 import { HeistMap } from "@/components/map/heist-map";
 
@@ -62,14 +62,7 @@ export default function RunPage({ params }: Readonly<{ params: Promise<{ id: str
 
   return (
     <main className="console-shell">
-      <header className="topbar">
-        <Link className="brand" href="/" aria-label="Agent Heist home">
-          <span className="brand-mark" aria-hidden="true">AH</span>
-          <span><strong>AGENT HEIST</strong><small>FIELD INTELLIGENCE · 01</small></span>
-        </Link>
-        <div className="topbar-meta"><span className="live-dot" /> CONTROLLED ENVIRONMENT <span className="topbar-divider">/</span> CASE 001</div>
-        <div className="connection"><span className={`connection-dot ${socketStatus === "Connected" ? "is-connected" : ""}`} />{socketStatus}</div>
-      </header>
+      <ArcadeHeader active="arcade" extra={<div className="connection"><span className={`connection-dot ${socketStatus === "Connected" ? "is-connected" : ""}`} />{socketStatus}</div>} />
 
       {errorMessage && <div className="inline-alert" role="alert"><span>!</span>{errorMessage}<button onClick={() => setErrorMessage(null)} aria-label="Dismiss alert">×</button></div>}
 
