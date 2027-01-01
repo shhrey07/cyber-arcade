@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 
 const COLORS = {
@@ -114,12 +114,12 @@ function CampaignCard({ campaign, onSelect }: { campaign: CampaignProgress; onSe
       </p>
 
       <div style={{ display: "flex", gap: "8px", flexWrap: "wrap", marginBottom: "16px" }}>
-        {campaign.lessons.map((lesson, index) => (
+        {campaign.lessons.map((lesson, _index) => (
           <motion.div
             key={lesson.lessonId}
             initial={{ scale: 0.8 }}
             animate={{ scale: 1 }}
-            transition={{ delay: index * 0.05 }}
+            transition={{ delay: _index * 0.05 }}
             style={{
               width: "36px",
               height: "36px",
@@ -136,7 +136,7 @@ function CampaignCard({ campaign, onSelect }: { campaign: CampaignProgress; onSe
             }}
             title={lesson.title}
           >
-            {lesson.completed ? "✓" : index + 1}
+            {lesson.completed ? "✓" : _index + 1}
           </motion.div>
         ))}
       </div>
@@ -187,7 +187,7 @@ function LessonView({ lesson, onBack, profile }: { lesson: Lesson; onBack: () =>
           score: data.quizResult.score,
           passed: data.quizResult.passed,
           answers: data.quizResult.answers,
-          explanation: data.quizResult.answers.map((a: any) => {
+          explanation: data.quizResult.answers.map((a: { questionId: string }) => {
             const q = lesson.quiz.questions.find((qq) => qq.id === a.questionId);
             return q ? q.explanation : "";
           }).filter(Boolean).join(" | "),
@@ -489,20 +489,20 @@ export default function FieldManualPage() {
   const [selectedLesson, setSelectedLesson] = useState<Lesson | null>(null);
   const [loading, setLoading] = useState(true);
 
-  const fetchProgress = async () => {
+  const fetchProgress = useCallback(async () => {
     try {
       const response = await fetch("/api/education/progress");
       const data = await response.json();
       setProfile(data.profile);
       setCampaigns(data.campaignProgress);
     } catch (error) {
-      console.error("Failed to fetch progress:", error);
+      // console.error("Failed to fetch progress:", error);
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
-  const fetchLesson = async (lessonId: string) => {
+  const fetchLesson = useCallback(async (lessonId: string) => {
     try {
       const response = await fetch(`/api/education?lesson=${lessonId}`);
       const data = await response.json();
@@ -512,7 +512,7 @@ export default function FieldManualPage() {
     } catch (error) {
       console.error("Failed to fetch lesson:", error);
     }
-  };
+  }, []);
 
   useEffect(() => {
     fetchProgress();

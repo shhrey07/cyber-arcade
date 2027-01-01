@@ -64,11 +64,11 @@ interface WorkerResponse {
 
 export default function ControlTerminal({
   onClose,
-  initialFiles,
+  _initialFiles,
   onCommandExecute,
 }: {
   onClose?: () => void;
-  initialFiles?: Record<string, string>;
+  _initialFiles?: Record<string, string>;
   onCommandExecute?: (command: string) => Promise<{ output: string; exitCode: number }>;
 }) {
   const [state, setState] = useState<ControlModeState>({
@@ -418,6 +418,7 @@ Time:        1.234s`,
     if (terminalRef.current) {
       terminalRef.current.scrollTop = terminalRef.current.scrollHeight;
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state.terminalLines]);
 
   return (

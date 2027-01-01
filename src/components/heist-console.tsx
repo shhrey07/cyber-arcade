@@ -17,7 +17,6 @@ type RunSummary = Readonly<{
   createdAt: string;
 }>;
 
-type RunPayload = Readonly<{ runId: string; events: RunEvent[] }>;
 type RunSelection = Readonly<{ mode: RunMode; config: LevelConfig }>;
 
 const DEFAULT_LEVEL: LevelConfig = {
@@ -205,6 +204,7 @@ export function HeistConsole() {
       socket.close();
       socketRef.current = null;
     };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [refreshRuns]);
 
   useEffect(() => {

@@ -5,7 +5,7 @@ import type { Application, Container, Graphics, Text, Texture } from "pixi.js";
 import { Sprite } from "pixi.js";
 import type { RunEvent } from "@/lib/engine/types";
 import { deriveMapSnapshot, getMapEventDelta, interpolateMapPoint, STATION_POSITIONS, stationForTool, type StationId } from "./map-model";
-import { ParticleSystem, ScreenShake, FloatingTextManager, ParticleEmitter } from "./particles";
+import { ParticleSystem, ScreenShake, FloatingTextManager } from "./particles";
 import styles from "./heist-map.module.css";
 
 const MAP_WIDTH = 1000;
@@ -469,7 +469,7 @@ function createController(
 
         // Add dust particles while moving
         if (!reducedMotion && Math.random() < 0.15) {
-          const dustEmitter = particleSystem.addEmitter({
+          particleSystem.addEmitter({
             x: position.x,
             y: position.y + 10,
             particleCount: 3,
