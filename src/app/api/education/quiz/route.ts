@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
-import { submitQuiz, calculateXPFromQuiz, getQuizQuestions, getLessonById } from "@/lib/education/quiz-engine";
+import { submitQuiz, calculateXPFromQuiz, getLessonById } from "@/lib/education/quiz-engine";
 import { getRuntime } from "@/lib/server/runtime";
-import { PlayerProfileSchema, type PlayerProfile } from "@/lib/certificate/types";
+import { PlayerProfileSchema } from "@/lib/certificate/types";
 
 export const dynamic = "force-dynamic";
 

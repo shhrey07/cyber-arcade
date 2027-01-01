@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { getRuntime } from "@/lib/server/runtime";
 import { getEducationData, calculateCampaignProgress, getCampaignCompletionPercentage } from "@/lib/education/quiz-engine";
-import { PlayerProfileSchema, type PlayerProfile } from "@/lib/certificate/types";
+import { PlayerProfileSchema } from "@/lib/certificate/types";
 
 export const dynamic = "force-dynamic";
 
