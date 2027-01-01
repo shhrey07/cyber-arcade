@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Offline - Cyber Arcade</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --bg: #0b1215;
+      --panel: #14242a;
+      --panel-border: #2d4147;
+      --text: #e8e4d8;
+      --text-muted: #7a8c8f;
+      --accent: #c94d38;
+      --accent-gold: #d4a843;
+      --line: #2d4147;
+      --green: #2d8a3e;
+    }
+
+    body {
+      font-family: 'JetBrains Mono', 'Fira Code', 'Monaco', monospace;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .container {
+      text-align: center;
+      max-width: 480px;
+      padding: 40px;
+      background: var(--panel);
+      border: 2px solid var(--panel-border);
+      border-radius: 12px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+    }
+
+    .icon {
+      font-size: 64px;
+      margin-bottom: 24px;
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 0.8; }
+      50% { transform: scale(1.05); opacity: 1; }
+    }
+
+    h1 {
+      font-family: 'Arial Narrow', sans-serif;
+      font-size: 32px;
+      font-weight: bold;
+      letter-spacing: 1px;
+      margin-bottom: 16px;
+      color: var(--text);
+    }
+
+    .status {
+      display: inline-block;
+      padding: 8px 16px;
+      background: var(--accent);
+      color: #fff3e8;
+      font-size: 12px;
+      font-weight: bold;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      border-radius: 4px;
+      margin-bottom: 24px;
+    }
+
+    p {
+      color: var(--text-muted);
+      line-height: 1.6;
+      margin-bottom: 24px;
+      font-size: 14px;
+    }
+
+    .retry-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 14px 28px;
+      background: var(--accent-gold);
+      color: var(--bg);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: bold;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .retry-btn:hover {
+      background: #e8c050;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(212, 168, 67, 0.3);
+    }
+
+    .retry-btn:active {
+      transform: translateY(0);
+    }
+
+    .features {
+      margin-top: 32px;
+      padding-top: 24px;
+      border-top: 1px solid var(--line);
+      text-align: left;
+    }
+
+    .features h3 {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    .features ul {
+      list-style: none;
+    }
+
+    .features li {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 0;
+      color: var(--text);
+      font-size: 13px;
+    }
+
+    .features li::before {
+      content: "✓";
+      color: var(--green);
+      font-weight: bold;
+    }
+
+    .offline-notice {
+      margin-top: 24px;
+      padding: 16px;
+      background: rgba(201, 77, 56, 0.1);
+      border: 1px solid var(--accent);
+      border-radius: 4px;
+      font-size: 12px;
+      color: var(--accent);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="icon">📡</div>
+    <h1>OFFLINE MODE</h1>
+    <div class="status">NO CONNECTION</div>
+    <p>
+      You're currently offline. Cyber Arcade needs an internet connection for live runs,
+      multiplayer features, and certificate verification.
+    </p>
+
+    <button class="retry-btn" onclick="retryConnection()">
+      <span>🔄</span> TRY AGAIN
+    </button>
+
+    <div class="features">
+      <h3>AVAILABLE OFFLINE</h3>
+      <ul>
+        <li>Field Manual - All lessons and briefings</li>
+        <li>Control Mode - Sandboxed terminal</li>
+        <li>Replay Mode - Cached run replays</li>
+        <li>Certificate Viewer - Local certificates</li>
+        <li>Level Editor - Create custom scenarios</li>
+      </ul>
+    </div>
+
+    <div class="offline-notice">
+      💡 Progress syncs automatically when connection restores.
+    </div>
+  </div>
+
+  <script>
+    function retryConnection() {
+      const btn = document.querySelector('.retry-btn');
+      btn.innerHTML = '<span>⏳</span> CHECKING...';
+      btn.disabled = true;
+
+      fetch('/', { method: 'HEAD', cache: 'no-cache' })
+        .then(() => {
+          window.location.reload();
+        })
+        .catch(() => {
+          btn.innerHTML = '<span>❌</span> STILL OFFLINE';
+          setTimeout(() => {
+            btn.innerHTML = '<span>🔄</span> TRY AGAIN';
+            btn.disabled = false;
+          }, 2000);
+        });
+    }
+
+    // Auto-retry when online
+    window.addEventListener('online', () => {
+      window.location.reload();
+    });
+
+    // Register service worker if not already
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.ready.then(() => {
+        console.log('[Offline] Service worker active');
+      });
+    }
+  </script>
+</body>
+</html>

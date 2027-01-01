@@ -1,0 +1,33 @@
+# Dockerfile for Cyber Arcade Development
+# Includes hot reload and debugging support
+
+FROM node:20-alpine
+
+# Install dependencies for development
+RUN apk add --no-cache \
+    libc6-compat \
+    git \
+    bash \
+    curl
+
+WORKDIR /app
+
+# Copy package files first for better caching
+COPY package.json package-lock.json* ./
+
+# Install all dependencies (including devDependencies)
+RUN npm ci
+
+# Copy source code
+COPY . .
+
+# Expose ports
+EXPOSE 3000 9229
+
+# Environment variables
+ENV NODE_ENV=development
+ENV NEXT_TELEMETRY_DISABLED=1
+ENV WATCHPACK_POLLING=true
+
+# Start development server with hot reload
+CMD ["npm", "run", "dev"]

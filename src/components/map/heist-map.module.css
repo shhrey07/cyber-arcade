@@ -1,0 +1,96 @@
+.panel {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid #b9bfb7;
+  background: #f4f2e9;
+}
+
+.header {
+  display: flex;
+  min-height: 64px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 11px 18px;
+  border-bottom: 1px solid #c6cbc2;
+}
+
+.kicker {
+  color: #65736d;
+  font: 8px var(--mono);
+  letter-spacing: .55px;
+}
+
+.header h2 {
+  margin: 4px 0 0;
+  color: #14242a;
+  font: 700 20px/1 var(--display);
+  letter-spacing: -.3px;
+}
+
+.status {
+  display: flex;
+  min-height: 26px;
+  align-items: center;
+  gap: 7px;
+  padding: 0 9px;
+  border: 1px solid #bfc8bf;
+  font: 7px var(--mono);
+  letter-spacing: .45px;
+  white-space: nowrap;
+}
+
+.statusDot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.statusIdle { color: #718077; }
+.statusActive { border-color: #9cbaa4; background: #e3ebdf; color: #3e7656; }
+.statusAlarm { border-color: #d8a193; background: #f5e2dc; color: #a84235; }
+
+.scene {
+  position: relative;
+  height: clamp(290px, 33vw, 420px);
+  overflow: hidden;
+  background: #17272c;
+}
+
+.scene::after {
+  position: absolute;
+  inset: 8px;
+  border: 1px solid #a4b0a422;
+  pointer-events: none;
+  content: "";
+}
+
+.canvas { position: absolute; inset: 0; }
+.canvas canvas { display: block; width: 100%; height: 100%; }
+.fallback { position: absolute; inset: 0; display: grid; place-items: center; padding: 24px; color: #d8e0d6; font-size: 12px; text-align: center; }
+.legend {
+  position: absolute;
+  right: 14px;
+  bottom: 12px;
+  left: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: center;
+  color: #c2cbc1;
+  font: 7px var(--mono);
+  letter-spacing: .3px;
+  pointer-events: none;
+}
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; }
+.agentKey { background: #e58361; box-shadow: 0 0 8px #e58361; }
+.stationKey { background: #83bfa6; }
+.alarmKey { color: #ff9a87; }
+.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; clip-path: inset(50%); }
+
+@media (max-width: 700px) {
+  .header { min-height: 59px; padding: 10px 12px; }
+  .scene { height: clamp(210px, 58vw, 360px); }
+  .status { min-height: 24px; padding: 0 7px; font-size: 6px; }
+  .legend { right: 10px; bottom: 10px; left: 10px; gap: 7px 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .statusDot { animation: none; }
+}

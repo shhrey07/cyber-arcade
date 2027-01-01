@@ -1,0 +1,116 @@
+version: '3.8'
+
+services:
+  # Main Cyber Arcade application
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: runner
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+      - DATABASE_URL=sqlite:/app/data/cyber-arcade.db
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - NEXT_PUBLIC_APP_URL=http://localhost:3000
+    volumes:
+      - cyber-arcade-data:/app/data
+      - ./public:/app/public:ro
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost:3000/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    networks:
+      - cyber-arcade-network
+
+  # Development server with hot reload
+  app-dev:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    ports:
+      - "3000:3000"
+      - "9229:9229" # Debug port
+    environment:
+      - NODE_ENV=development
+      - DATABASE_URL=sqlite:/app/data/cyber-arcade-dev.db
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - NEXT_PUBLIC_APP_URL=http://localhost:3000
+      - WATCHPACK_POLLING=true
+    volumes:
+      - cyber-arcade-dev-data:/app/data
+      - ./src:/app/src:rw
+      - ./public:/app/public:rw
+      - ./package.json:/app/package.json:rw
+      - ./package-lock.json:/app/package-lock.json:rw
+      - ./tsconfig.json:/app/tsconfig.json:rw
+      - ./next.config.ts:/app/next.config.ts:rw
+      - ./tailwind.config.ts:/app/tailwind.config.ts:rw
+      - ./postcss.config.js:/app/postcss.config.js:rw
+      - ./vitest.config.ts:/app/vitest.config.ts:rw
+      - ./components.json:/app/components.json:rw
+    command: npm run dev
+    restart: unless-stopped
+    networks:
+      - cyber-arcade-network
+    profiles:
+      - dev
+
+  # SQLite database browser (optional)
+  sqlite-browser:
+    image: coleifer/sqlite-web:latest
+    ports:
+      - "8080:8080"
+    environment:
+      - SQLITE_DATABASE=/data/cyber-arcade.db
+    volumes:
+      - cyber-arcade-data:/data:ro
+    networks:
+      - cyber-arcade-network
+    profiles:
+      - tools
+
+  # Redis for session/caching (future use)
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    command: redis-server --appendonly yes
+    networks:
+      - cyber-arcade-network
+    profiles:
+      - full
+
+  # Nginx reverse proxy (production)
+  nginx:
+    image: nginx:alpine
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./ssl:/etc/nginx/ssl:ro
+    depends_on:
+      - app
+    networks:
+      - cyber-arcade-network
+    profiles:
+      - production
+
+volumes:
+  cyber-arcade-data:
+    driver: local
+  cyber-arcade-dev-data:
+    driver: local
+  redis-data:
+    driver: local
+
+networks:
+  cyber-arcade-network:
+    driver: bridge
