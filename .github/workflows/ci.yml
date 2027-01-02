@@ -142,18 +142,18 @@ jobs:
 
       - name: Start server for E2E tests
         run: |
-          # Start production server (pre-built) in background
-          npm run test:e2e:server > server.log 2>&1 &
+          # Start production server (pre-built) in background with unbuffered output
+          NODE_ENV=production node --unhandled-rejections=strict -r tsx server.ts > server.log 2>&1 &
           SERVER_PID=$!
           echo "Server started with PID: $SERVER_PID"
 
-          # Wait for server to be ready with retries
-          for i in {1..10}; do
+          # Wait for server to be ready with retries (longer wait for CI)
+          for i in {1..20}; do
             if curl -f http://localhost:3000 2>/dev/null; then
               echo "Server is ready after $i attempts"
               exit 0
             fi
-            echo "Waiting for server... attempt $i/10"
+            echo "Waiting for server... attempt $i/20"
             sleep 5
           done
 
