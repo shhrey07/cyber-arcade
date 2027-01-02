@@ -1,0 +1,33 @@
+name: Report a bug
+description: Report a broken level, loading issue or confusing result.
+title: "[Bug] "
+body:
+  - type: input
+    id: where
+    attributes:
+      label: Which page and level?
+      placeholder: /play/byte-quest, level 2
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      description: Include the buttons or game commands you tried.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Expected and actual behavior
+      description: Remove personal details, tokens and private URLs from logs or screenshots.
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Browser, OS and screen size
+  - type: input
+    id: setup
+    attributes:
+      label: Node version and startup command, if running locally

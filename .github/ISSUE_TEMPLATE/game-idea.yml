@@ -1,0 +1,39 @@
+name: Game or level idea
+description: Help another player learn a concept through a new challenge.
+title: "[Game] "
+body:
+  - type: input
+    id: skill
+    attributes:
+      label: What should a player learn?
+      placeholder: Predict the last value of a loop counter
+    validations:
+      required: true
+  - type: textarea
+    id: actions
+    attributes:
+      label: What does the player do?
+      description: Describe a turn, the controls and what changes on the board.
+    validations:
+      required: true
+  - type: textarea
+    id: feedback
+    attributes:
+      label: How would the player recover from a wrong move?
+      description: Give one incorrect attempt and a useful hint.
+    validations:
+      required: true
+  - type: dropdown
+    id: difficulty
+    attributes:
+      label: Difficulty
+      options:
+        - Easy
+        - Medium
+        - Hard
+  - type: checkboxes
+    id: help
+    attributes:
+      label: Contribution
+      options:
+        - label: I would like to help implement or test this.
