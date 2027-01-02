@@ -135,18 +135,12 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: nextjs-build
-          path: ./nextjs-build
-      - name: Restore build artifacts
+          path: .
+      - name: Verify build artifacts
         run: |
-          ls -la nextjs-build/
-          # The artifact uploads .next and public at root level
-          if [ -d "nextjs-build/.next" ]; then echo ".next exists"; fi
-          if [ -d "nextjs-build/public" ]; then echo "public exists"; fi
-          ls -la nextjs-build/.next/
-          ls -la nextjs-build/public/
-          # Move them to root for next start
-          mv nextjs-build/.next ./
-          mv nextjs-build/public ./
+          ls -la
+          if [ -d ".next" ]; then echo ".next exists"; fi
+          if [ -d "public" ]; then echo "public exists"; fi
           ls -la .next/
           ls -la public/
 
