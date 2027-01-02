@@ -6,6 +6,7 @@ import { ArcadeHeader } from "@/components/puter-auth-provider";
 import { CertificateClaim } from "@/components/arcade/certificate-claim";
 import { readProgress, saveProgress, type ProgressSnapshot } from "@/components/arcade/arcade-hub";
 import { getMissionQuestions, type ArcadeGame, type MissionQuestion } from "@/lib/arcade/games";
+import { gameSounds } from "@/lib/audio/game-sounds";
 
 const LETTERS = ["A", "B", "C", "D", "E"] as const;
 const MAX_HEARTS = 3;
@@ -63,19 +64,24 @@ export function MissionPlayer({ game }: Readonly<{ game: ArcadeGame }>) {
       setCombo(nextCombo);
       setCorrectCount((count) => count + 1);
       setScore((points) => points + 100 + nextCombo * 20);
+      gameSounds.playCorrect();
     } else {
       setCombo(0);
       setHearts((remaining) => Math.max(0, remaining - 1));
+      gameSounds.playWrong();
     }
   }
 
   function advance(): void {
     if (hearts === 0 || index + 1 >= questions.length) {
       setFinished(true);
+      if (finalScore >= 60) gameSounds.playVictory();
+      else gameSounds.playDefeat();
       return;
     }
     setIndex((value) => value + 1);
     setSelected(null);
+    gameSounds.playClick();
   }
 
   function restart(): void {

@@ -6,6 +6,7 @@ import { ArcadeHeader } from "@/components/puter-auth-provider";
 import { CertificateClaim } from "@/components/arcade/certificate-claim";
 import { readProgress, saveProgress, type ProgressSnapshot } from "@/components/arcade/arcade-hub";
 import type { ArcadeGame } from "@/lib/arcade/games";
+import { gameSounds } from "@/lib/audio/game-sounds";
 
 type Puzzle = Readonly<{
   id: string;
@@ -96,6 +97,8 @@ export function CodeVaultGame({ game }: Readonly<{ game: ArcadeGame }>) {
   useEffect(() => {
     if (!done) return;
     const pct = Math.round((correct / PUZZLES.length) * 100);
+    if (pct >= 60) gameSounds.playVictory();
+    else gameSounds.playDefeat();
     const prev: ProgressSnapshot = readProgress();
     const badges = new Set(prev.badges);
     if (pct >= 60) badges.add(game.badge);
@@ -112,11 +115,18 @@ export function CodeVaultGame({ game }: Readonly<{ game: ArcadeGame }>) {
   function choose(n: number) {
     if (pick !== null) return;
     setPick(n);
-    if (n === p.correct) { setScore((s) => s + 200); setCorrect((c) => c + 1); }
+    if (n === p.correct) {
+      setScore((s) => s + 200);
+      setCorrect((c) => c + 1);
+      gameSounds.playCorrect();
+    } else {
+      gameSounds.playWrong();
+    }
   }
   function next() {
     if (i + 1 >= PUZZLES.length) { setDone(true); return; }
     setI((v) => v + 1); setPick(null);
+    gameSounds.playClick();
   }
 
   const pct = Math.round((correct / PUZZLES.length) * 100);

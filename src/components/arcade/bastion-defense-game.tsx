@@ -6,6 +6,7 @@ import { ArcadeHeader } from "@/components/puter-auth-provider";
 import { CertificateClaim } from "@/components/arcade/certificate-claim";
 import { readProgress, saveProgress, type ProgressSnapshot } from "@/components/arcade/arcade-hub";
 import type { ArcadeGame } from "@/lib/arcade/games";
+import { gameSounds } from "@/lib/audio/game-sounds";
 
 type Enemy = Readonly<{
   id: string;
@@ -51,6 +52,8 @@ export function BastionDefenseGame({ game }: Readonly<{ game: ArcadeGame }>) {
   useEffect(() => {
     if (!done) return;
     const pct = Math.round((blocked / total) * 100);
+    if (pct >= 60) gameSounds.playVictory();
+    else gameSounds.playDefeat();
     const prev: ProgressSnapshot = readProgress();
     const badges = new Set(prev.badges);
     if (pct >= 60) badges.add(game.badge);
@@ -69,8 +72,10 @@ export function BastionDefenseGame({ game }: Readonly<{ game: ArcadeGame }>) {
     if (n === current.correct) {
       setScore((s) => s + 150);
       setBlocked((b) => b + 1);
+      gameSounds.playCorrect();
     } else {
       setHp((h) => Math.max(0, h - 25));
+      gameSounds.playWrong();
     }
   }
   function advance() {

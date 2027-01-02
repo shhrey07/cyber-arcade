@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArcadeHeader } from "@/components/puter-auth-provider";
 import { CertificateClaim } from "@/components/arcade/certificate-claim";
 import { readProgress, saveProgress, type ProgressSnapshot } from "@/components/arcade/arcade-hub";
+import { gameSounds } from "@/lib/audio/game-sounds";
 import type { ArcadeGame } from "@/lib/arcade/games";
 
 type Hotspot = Readonly<{
@@ -181,6 +182,7 @@ export function OfficeSweepGame({ game }: Readonly<{ game: ArcadeGame }>) {
     setFound(next);
     setSelected(h);
     setScore((s) => s + 100);
+    gameSounds.playCorrect();
   }
 
   const roomDone = room.hotspots.every((h) => found.has(h.id));
@@ -292,7 +294,7 @@ export function OfficeSweepGame({ game }: Readonly<{ game: ArcadeGame }>) {
         </div>
       </div>
 
-      <style>{`
+      <style jsx>{`
         @keyframes slideIn {
           from { opacity: 0; transform: translateY(-8px); }
           to { opacity: 1; transform: translateY(0); }

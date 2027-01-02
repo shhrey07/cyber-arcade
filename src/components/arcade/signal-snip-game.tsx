@@ -6,6 +6,7 @@ import { ArcadeHeader } from "@/components/puter-auth-provider";
 import { CertificateClaim } from "@/components/arcade/certificate-claim";
 import { readProgress, saveProgress, type ProgressSnapshot } from "@/components/arcade/arcade-hub";
 import { getMissionQuestions, type ArcadeGame } from "@/lib/arcade/games";
+import { gameSounds } from "@/lib/audio/game-sounds";
 
 export function SignalSnipGame({ game }: Readonly<{ game: ArcadeGame }>) {
   const questions = useMemo(() => getMissionQuestions(game).slice(0, 8), [game]);
@@ -19,6 +20,8 @@ export function SignalSnipGame({ game }: Readonly<{ game: ArcadeGame }>) {
   function finish(finalCorrect: number) {
     setDone(true);
     const pct = Math.round((finalCorrect / Math.max(1, questions.length)) * 100);
+    if (pct >= 60) gameSounds.playVictory();
+    else gameSounds.playDefeat();
     const prev: ProgressSnapshot = readProgress();
     const badges = new Set(prev.badges);
     if (pct >= 60) badges.add(game.badge);
@@ -34,8 +37,13 @@ export function SignalSnipGame({ game }: Readonly<{ game: ArcadeGame }>) {
   function snip(choice: number) {
     if (solved || !q) return;
     setSolved(true);
-    if (choice === q.correctAnswer) setCorrect((c) => c + 1);
-    else setCut((prev) => [...prev, choice]);
+    if (choice === q.correctAnswer) {
+      setCorrect((c) => c + 1);
+      gameSounds.playCorrect();
+    } else {
+      setCut((prev) => [...prev, choice]);
+      gameSounds.playWrong();
+    }
   }
   function next() {
     if (i + 1 >= questions.length) { finish(correct); return; }
