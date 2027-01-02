@@ -71,8 +71,8 @@ async function startServer(): Promise<void> {
     console.error("Server error:", error);
   });
 
-  server.listen(port, "127.0.0.1", () => {
-    console.info(`Agent Heist is available at http://127.0.0.1:${port}`);
+  server.listen(port, "0.0.0.0", () => {
+    console.info(`Agent Heist is available at http://0.0.0.0:${port}`);
     console.info("Server is ready to accept connections");
   });
 
@@ -166,7 +166,7 @@ function isAllowedSocketRequest(request: import("node:http").IncomingMessage): b
     if (!host || !origin) return false;
     const hostUrl = new URL(`http://${host}`);
     const originUrl = new URL(origin);
-    const isLoopback = ["127.0.0.1", "localhost", "[::1]"].includes(hostUrl.hostname);
+    const isLoopback = ["127.0.0.1", "localhost", "[::1]", "0.0.0.0"].includes(hostUrl.hostname);
     return isLoopback && originUrl.origin === `http://${host}`;
   } catch {
     return false;
