@@ -62,3 +62,9 @@ LICENSE
 # Scripts
 scripts/
 *.sh
+.data
+data
+.opencode
+.claude
+test-results
+playwright-report

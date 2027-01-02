@@ -2,6 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import Link from "next/link";
+import { useProgress } from "@/components/arcade/progress";
 import {
   getPuterUser,
   isSignedIn,
@@ -40,6 +41,7 @@ export function PuterAuthProvider({ children }: Readonly<{ children: React.React
   const [authError, setAuthError] = useState<string | null>(null);
 
   useEffect(() => {
+    if (!document.cookie.includes("arcade_auth=1")) return;
     let active = true;
     void (async () => {
       const loaded = await loadPuterScript();
@@ -66,12 +68,15 @@ export function PuterAuthProvider({ children }: Readonly<{ children: React.React
       setAuthError("Puter sign-in was cancelled or blocked by the browser.");
       return false;
     }
+    document.cookie = "arcade_auth=1; Path=/; SameSite=Lax";
+    setReady(true);
     setUser(nextUser);
     setSignedIn(true);
     return true;
   }, []);
 
   const signOut = useCallback(async (): Promise<void> => {
+    document.cookie = "arcade_auth=; Path=/; Max-Age=0; SameSite=Lax";
     await signOutFromPuter();
     setSignedIn(false);
     setUser(null);
@@ -99,12 +104,14 @@ export function ArcadeBrand({ compact = false }: Readonly<{ compact?: boolean }>
 }
 
 export function PuterAuthButton({ compact = false }: Readonly<{ compact?: boolean }>) {
-  const { ready, signedIn, user, authError, signIn, signOut } = usePuterAuth();
+  const progress = useProgress();
+  const { signedIn, user, authError, signIn, signOut } = usePuterAuth();
   const [busy, setBusy] = useState(false);
 
   return (
     <div className="puter-controls">
-      {!compact && <span className="xp-pill" title="Experience points earned from missions">★ <span data-xp>0</span> XP</span>}
+      {!compact && <span className="xp-pill" title="Experience points earned from missions">★ <span data-xp>{progress.xp}</span> XP</span>}
+      {authError && <span role="alert" className="auth-message">{authError}</span>}
       {signedIn && user ? (
         <div className="puter-button signed-in" title={`Signed in as ${user.username}`}>
           <span aria-hidden="true">◉</span>
@@ -116,7 +123,7 @@ export function PuterAuthButton({ compact = false }: Readonly<{ compact?: boolea
           type="button"
           className="puter-button"
           onClick={() => { setBusy(true); void signIn().finally(() => setBusy(false)); }}
-          disabled={busy || !ready}
+          disabled={busy}
           title={authError ?? "Sign in with Puter to play live AI missions and claim certificates"}
         >
           <span aria-hidden="true">⚡</span>

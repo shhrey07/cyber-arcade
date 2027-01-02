@@ -2,9 +2,8 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArcadeHeader } from "@/components/puter-auth-provider";
 import { CertificateClaim } from "@/components/arcade/certificate-claim";
-import { readProgress, saveProgress, type ProgressSnapshot } from "@/components/arcade/arcade-hub";
+import { readProgress, saveProgress, type ProgressSnapshot } from "@/components/arcade/progress";
 import type { ArcadeGame } from "@/lib/arcade/games";
 import { gameSounds } from "@/lib/audio/game-sounds";
 
@@ -133,14 +132,14 @@ export function CodeVaultGame({ game }: Readonly<{ game: ArcadeGame }>) {
 
   return (
     <main className="console-shell mission-shell">
-      <ArcadeHeader active="arcade" />
+
       <div className="section-head" style={{ marginTop: 22 }}>
         <div>
           <div className="eyebrow"><span className="eyebrow-rule" /> {game.genre} · {game.time} · {game.difficulty}</div>
           <h1 style={{ margin: "8px 0 6px", font: "900 clamp(32px, 4vw, 48px)/1.05 var(--display)", letterSpacing: "-1.5px" }}>{game.title}</h1>
           <p style={{ margin: 0, color: "var(--muted)", fontSize: 14 }}>Fix real vulnerable code — learn secure coding by doing.</p>
         </div>
-        <Link className="hero-button secondary" href="/">← BACK TO ARCADE</Link>
+        <Link className="hero-button secondary" href="/#games-heading">← Game library</Link>
       </div>
 
       <div className="mission-board">
@@ -242,7 +241,7 @@ export function CodeVaultGame({ game }: Readonly<{ game: ArcadeGame }>) {
             <p>{correct} of {PUZZLES.length} patches correct. You practiced SQLi defense, XSS prevention, secret handling, authZ and SSRF protection.</p>
             <div className="hero-actions" style={{ justifyContent: "center", marginTop: 20 }}>
               <button type="button" className="hero-button" onClick={() => { setI(0); setPick(null); setScore(0); setCorrect(0); setDone(false); }}>↻ PLAY AGAIN</button>
-              <Link className="hero-button secondary" href="/">← ARCADE HUB</Link>
+              <Link className="hero-button secondary" href="/#games-heading">← Game library</Link>
             </div>
           </div>
         )}

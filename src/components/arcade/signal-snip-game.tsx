@@ -2,9 +2,8 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { ArcadeHeader } from "@/components/puter-auth-provider";
 import { CertificateClaim } from "@/components/arcade/certificate-claim";
-import { readProgress, saveProgress, type ProgressSnapshot } from "@/components/arcade/arcade-hub";
+import { readProgress, saveProgress, type ProgressSnapshot } from "@/components/arcade/progress";
 import { getMissionQuestions, type ArcadeGame } from "@/lib/arcade/games";
 import { gameSounds } from "@/lib/audio/game-sounds";
 
@@ -35,33 +34,37 @@ export function SignalSnipGame({ game }: Readonly<{ game: ArcadeGame }>) {
   }
 
   function snip(choice: number) {
-    if (solved || !q) return;
-    setSolved(true);
+    if (solved || !q || cut.includes(choice)) return;
+    const cuts = [...cut, choice];
+    setCut(cuts);
     if (choice === q.correctAnswer) {
+      setSolved(true);
+      gameSounds.playWrong();
+    } else if (cuts.length === q.options.length - 1) {
+      setSolved(true);
       setCorrect((c) => c + 1);
       gameSounds.playCorrect();
     } else {
-      setCut((prev) => [...prev, choice]);
-      gameSounds.playWrong();
+      gameSounds.playClick();
     }
   }
   function next() {
     if (i + 1 >= questions.length) { finish(correct); return; }
-    setI((v) => v + 1); setSolved(false);
+    setI((v) => v + 1); setCut([]); setSolved(false);
   }
 
   const pct = Math.round((correct / Math.max(1, questions.length)) * 100);
 
   return (
     <main className="console-shell mission-shell">
-      <ArcadeHeader active="arcade" />
+
       <div className="section-head" style={{ marginTop: 22 }}>
         <div>
           <div className="eyebrow"><span className="eyebrow-rule" /> {game.genre} · {game.time} · {game.difficulty}</div>
           <h1 style={{ margin: "8px 0 6px", font: "900 clamp(32px, 4vw, 48px)/1.05 var(--display)", letterSpacing: "-1.5px" }}>{game.title}</h1>
           <p style={{ margin: 0, color: "var(--muted)", fontSize: 14 }}>Snip the wrong wires before the infected devices wake up.</p>
         </div>
-        <Link className="hero-button secondary" href="/">← BACK TO ARCADE</Link>
+        <Link className="hero-button secondary" href="/#games-heading">← Game library</Link>
       </div>
 
       <div className="mission-board">
@@ -105,13 +108,13 @@ export function SignalSnipGame({ game }: Readonly<{ game: ArcadeGame }>) {
                         type="button"
                         className={`choice-button ${state}`}
                         onClick={() => snip(n)}
-                        disabled={solved}
+                        disabled={solved || cut.includes(n)}
                         style={{
                           transition: "all 0.3s ease",
                           transform: state === "correct" ? "scale(1.02)" : state === "wrong" ? "scale(0.98)" : "scale(1)",
                           background: state === "correct" ? "var(--success-soft)" : state === "wrong" ? "var(--error-soft)" : "white",
                           border: state === "correct" ? "2px solid var(--success)" : state === "wrong" ? "2px solid var(--error)" : "2px solid var(--line)",
-                          opacity: solved && state !== "correct" ? 0.6 : 1
+                          opacity: cut.includes(n) ? 0.65 : 1, textDecoration: cut.includes(n) ? "line-through" : "none"
                         }}
                       >
                         <span className="choice-key" style={{ fontSize: 16 }}>{String.fromCharCode(65 + n)}</span>
@@ -172,7 +175,7 @@ export function SignalSnipGame({ game }: Readonly<{ game: ArcadeGame }>) {
             <p>{correct} of {questions.length} puzzles solved. Every safe wire was a real security decision.</p>
             <div className="hero-actions" style={{ justifyContent: "center", marginTop: 20 }}>
               <button type="button" className="hero-button" onClick={() => { setI(0); setCut([]); setSolved(false); setCorrect(0); setDone(false); }}>↻ PLAY AGAIN</button>
-              <Link className="hero-button secondary" href="/">← ARCADE HUB</Link>
+              <Link className="hero-button secondary" href="/#games-heading">← Game library</Link>
             </div>
           </div>
         )}

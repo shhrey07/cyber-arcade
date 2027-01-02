@@ -1,11 +1,11 @@
 {
   "name": "Cyber Arcade",
   "short_name": "CyberArcade",
-  "description": "Play your way to real cybersecurity skills — missions, quizzes, live AI agent runs and verifiable certificates",
+  "description": "Play short coding and cybersecurity games in your browser.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#F3F6FF",
-  "theme_color": "#1B1450",
+  "background_color": "#090c16",
+  "theme_color": "#090c16",
   "orientation": "portrait-primary",
   "scope": "/",
   "icons": [
@@ -21,7 +21,7 @@
   "categories": ["education", "games", "security"],
   "screenshots": [],
   "shortcuts": [
-    { "name": "Arcade Games", "short_name": "Games", "description": "Pick a cybersecurity game", "url": "/", "icons": [{ "src": "/icons/icon-192x192.png", "sizes": "192x192" }] },
+    { "name": "Arcade Games", "short_name": "Games", "description": "Pick a coding or cybersecurity game", "url": "/", "icons": [{ "src": "/icons/icon-192x192.png", "sizes": "192x192" }] },
     { "name": "Field Manual", "short_name": "Manual", "description": "Read the lessons", "url": "/field-manual", "icons": [{ "src": "/icons/icon-192x192.png", "sizes": "192x192" }] },
     { "name": "Operative Profile", "short_name": "Profile", "description": "View badges and certificates", "url": "/profile", "icons": [{ "src": "/icons/icon-192x192.png", "sizes": "192x192" }] }
   ],

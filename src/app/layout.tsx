@@ -1,10 +1,13 @@
 import type { Metadata, Viewport } from "next";
 import { PuterAuthProvider } from "@/components/puter-auth-provider";
+import "@fontsource-variable/outfit";
+import "@fontsource-variable/space-grotesk";
 import "./globals.css";
+import "./arcade.css";
 
 export const metadata: Metadata = {
-  title: "Cyber Arcade — Learn. Play. Secure.",
-  description: "A premium cybersecurity training arcade: play security games, train against a live AI agent, earn badges and verifiable certificates.",
+  title: "Cyber Arcade | Learn to code by playing games",
+  description: "Learn JavaScript, logic and cybersecurity in free browser games. Write code, guide a robot and see what each line does.",
   robots: { index: false, follow: false },
   manifest: "/manifest.json",
   appleWebApp: {
@@ -24,7 +27,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#1B1450",
+  themeColor: "#090c16",
   width: "device-width",
   initialScale: 1,
 };

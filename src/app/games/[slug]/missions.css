@@ -1,0 +1,182 @@
+.missions {
+  --ink: #f7f9ff;
+  --ink-soft: #c7d0e8;
+  --muted: var(--sub);
+  --card-soft: #101625;
+  --line: var(--edge);
+  --line-strong: #39465e;
+  --bg-deep: #222b43;
+  --violet: var(--mint);
+  --violet-soft: #163632;
+  --pink-soft: #1e2e44;
+  --coral: #ff98b4;
+  --teal: var(--mint);
+  --display: "Space Grotesk Variable", sans-serif;
+  --sans: "Outfit Variable", sans-serif;
+  --shadow: none;
+  --shadow-sm: none;
+}
+.missions .mission-shell {
+  padding-top: 16px;
+  max-width: 1180px;
+}
+.missions .mission-board,
+.missions .hero-stat,
+.missions .mission-art-caption,
+.missions .mission-tab {
+  background: var(--surface);
+  border-width: 1px;
+  box-shadow: none;
+}
+.missions .mission-board {
+  border-radius: 18px;
+  padding: clamp(12px, 2vw, 26px);
+  margin-bottom: 28px;
+}
+.missions .mission-question,
+.missions .mission-art,
+.missions .hud-pill,
+.missions .sweep-scene {
+  border-width: 1px;
+  box-shadow: none;
+}
+.missions .sweep-scene {
+  border-color: var(--line);
+}
+.missions .mission-art img {
+  animation: none;
+}
+.missions .mission-brief {
+  background: #1a2235;
+  font-size: 15px;
+}
+.missions .mission-question h2 {
+  font-weight: 650;
+}
+.missions .choice-button {
+  box-shadow: none;
+  border-width: 1px;
+  font: 500 15px/1.5 var(--sans);
+  overflow-wrap: anywhere;
+}
+.missions .choice-button code {
+  min-width: 0;
+}
+.missions .choice-button:not(.correct, .wrong) {
+  background: #1b2438 !important;
+  color: var(--ink);
+}
+.missions .choice-button:enabled:hover {
+  border-color: var(--mint) !important;
+  box-shadow: none;
+}
+.missions .choice-key {
+  background: #25334c;
+  color: var(--mint);
+}
+.missions .hero-button,
+.missions .mission-tab.active {
+  background: var(--mint);
+  color: #081828;
+  box-shadow: none;
+  border: 0;
+  border-radius: 10px;
+  font: 650 14px var(--sans);
+  letter-spacing: 0.1px;
+  animation: none !important;
+}
+.missions .hero-button.secondary {
+  background: #1a2134;
+  color: white;
+}
+.missions .game-chip {
+  font: 500 14px var(--sans);
+  padding: 5px 10px;
+}
+.missions .eyebrow,
+.missions .hud-pill {
+  font-weight: 600;
+  letter-spacing: 0.2px;
+  font-size: 12px;
+  white-space: normal;
+}
+.missions .hud-pill {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.missions .hud-bar > span {
+  background: var(--mint);
+}
+.missions .section-head h1 {
+  font-weight: 700 !important;
+}
+.missions .section-head p {
+  font-size: 16px !important;
+}
+.missions .mission-feedback {
+  font-size: 14px;
+}
+.missions .mission-feedback .eyebrow {
+  color: #0d5c42;
+}
+.missions .hero-stat {
+  color: var(--ink-soft);
+}
+.missions .mission-board pre {
+  box-shadow: none !important;
+}
+.missions .mission-board [role="button"]:focus-visible {
+  outline: 5px solid #ffdf52;
+}
+.missions .section-head .secondary {
+  min-height: 40px;
+}
+.missions .mission-board .mission-end {
+  padding: 16px 0;
+}
+@media (max-width: 700px) {
+  .missions .mission-shell {
+    padding-top: 2px;
+  }
+  .missions .mission-hud {
+    gap: 5px;
+  }
+  .missions .hud-pill {
+    padding: 7px 8px;
+    font-size: 11px;
+  }
+  .missions .mission-stage .mission-art {
+    display: none;
+  }
+  .missions .mission-question {
+    padding: 10px;
+  }
+  .missions .mission-question h2 {
+    font-size: 19px;
+  }
+  .missions .choice-button {
+    padding: 10px;
+    gap: 7px;
+  }
+  .missions .mission-board > div > div {
+    min-width: 0;
+  }
+  .missions .mission-board .mission-art {
+    max-width: 100%;
+  }
+}
+.missions .mission-feedback,
+.missions .choice-button.correct {
+  --muted: #215646;
+  --warning: #f5ba51;
+  --warning-soft: #fff0c2;
+  --teal-soft: #c4f7e6;
+  --dark: #104137;
+}
+.missions .choice-button.wrong {
+  --muted: #802641;
+}
+.missions .choice-button.correct .choice-key,
+.missions .choice-button.wrong .choice-key {
+  color: white;
+}

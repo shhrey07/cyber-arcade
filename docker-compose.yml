@@ -11,15 +11,14 @@ services:
       - "3000:3000"
     environment:
       - NODE_ENV=production
-      - DATABASE_URL=sqlite:/app/data/cyber-arcade.db
-      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - DATABASE_URL=sqlite:/app/.data/agent-heist.sqlite
       - NEXT_PUBLIC_APP_URL=http://localhost:3000
     volumes:
-      - cyber-arcade-data:/app/data
+      - cyber-arcade-data:/app/.data
       - ./public:/app/public:ro
     restart: unless-stopped
     healthcheck:
-      test: ["CMD", "wget", "-q", "--spider", "http://localhost:3000/api/health"]
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:3000/"]
       interval: 30s
       timeout: 10s
       retries: 3
@@ -37,12 +36,11 @@ services:
       - "9229:9229" # Debug port
     environment:
       - NODE_ENV=development
-      - DATABASE_URL=sqlite:/app/data/cyber-arcade-dev.db
-      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - DATABASE_URL=sqlite:/app/.data/agent-heist.sqlite
       - NEXT_PUBLIC_APP_URL=http://localhost:3000
       - WATCHPACK_POLLING=true
     volumes:
-      - cyber-arcade-dev-data:/app/data
+      - cyber-arcade-dev-data:/app/.data
       - ./src:/app/src:rw
       - ./public:/app/public:rw
       - ./package.json:/app/package.json:rw
@@ -50,9 +48,8 @@ services:
       - ./tsconfig.json:/app/tsconfig.json:rw
       - ./next.config.ts:/app/next.config.ts:rw
       - ./tailwind.config.ts:/app/tailwind.config.ts:rw
-      - ./postcss.config.js:/app/postcss.config.js:rw
+      - ./postcss.config.mjs:/app/postcss.config.mjs:rw
       - ./vitest.config.ts:/app/vitest.config.ts:rw
-      - ./components.json:/app/components.json:rw
     command: npm run dev
     restart: unless-stopped
     networks:
@@ -66,7 +63,7 @@ services:
     ports:
       - "8080:8080"
     environment:
-      - SQLITE_DATABASE=/data/cyber-arcade.db
+      - SQLITE_DATABASE=/data/agent-heist.sqlite
     volumes:
       - cyber-arcade-data:/data:ro
     networks:

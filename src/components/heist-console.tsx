@@ -5,7 +5,6 @@ import { LevelConfigSchema, RunEventSchema, ServerErrorMessageSchema, TRAP_IDS, 
 import { HeistMap } from "@/components/map/heist-map";
 import { ArcadeHeader, usePuterAuth } from "@/components/puter-auth-provider";
 import { CertificateClaim } from "@/components/arcade/certificate-claim";
-import { ArcadeHub } from "@/components/arcade/arcade-hub";
 
 const MAX_VISIBLE_EVENTS = 300;
 type RunSummary = Readonly<{
@@ -420,7 +419,6 @@ export function HeistConsole() {
         extra={<div className="connection" title="Live event connection"><span className={`connection-dot ${socketStatus === "Connected" ? "is-connected" : ""}`} />{socketStatus}</div>}
       />
 
-      <ArcadeHub />
 
       <section className="briefing" id="agent-heist">
         <div className="briefing-copy">

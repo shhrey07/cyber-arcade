@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
+import { loadPuterScript } from "@/lib/puter/puter";
 import Link from "next/link";
 
 interface LeaderboardEntry {
@@ -76,7 +77,7 @@ export default function LeaderboardPage() {
   };
 
   useEffect(() => {
-    void loadLeaderboards();
+    void loadPuterScript().then(() => loadLeaderboards());
   }, []);
 
   const currentLeaderboard = leaderboards[selectedGame] || [];

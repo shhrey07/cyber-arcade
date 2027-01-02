@@ -1,12 +1,11 @@
 import nextEnv from "@next/env";
 import { createServer } from "node:http";
-import { parse } from "node:url";
 import next from "next";
 import { WebSocket, WebSocketServer } from "ws";
 import { runAgentHeist } from "./src/lib/engine/engine";
 import { DemoAgentAdapter } from "./src/lib/engine/provider";
 import { StartRunCommandSchema, TRAP_IDS, type TrapId } from "./src/lib/engine/types";
-import { getRuntime, initializeRuntime } from "./src/lib/server/runtime";
+import { getRuntime } from "./src/lib/server/runtime";
 
 const DEFAULT_PORT = 3000;
 const MAX_RUN_STARTS_PER_MINUTE = 5;
@@ -16,7 +15,6 @@ async function startServer(): Promise<void> {
   try {
     const projectDirectory = process.cwd();
     nextEnv.loadEnvConfig(projectDirectory);
-    initializeRuntime(projectDirectory);
 
     const port = parsePort(process.env.PORT);
     const dev = process.env.NODE_ENV !== "production";
@@ -29,60 +27,64 @@ async function startServer(): Promise<void> {
     console.log("Next.js app handler ready");
 
     const handleNextRequest = nextApp.getRequestHandler();
-  const server = createServer((request, response) => {
-    void handleNextRequest(request, response, parse(request.url ?? "/", true));
-  });
-  const webSocketServer = new WebSocketServer({ noServer: true, maxPayload: 16_384 });
-  const rateLimits = new Map<string, number[]>();
-  let runIsActive = false;
-
-  server.on("listening", () => {
-    console.info("Server listening event fired");
-  });
-
-  server.on("upgrade", (request, socket, head) => {
-    if (new URL(request.url ?? "/", "http://localhost").pathname !== "/ws") return;
-    if (!isAllowedSocketRequest(request)) {
-      socket.destroy();
-      return;
-    }
-
-    webSocketServer.handleUpgrade(request, socket, head, (client) => {
-      webSocketServer.emit("connection", client, request);
+    const server = createServer((request, response) => {
+      void handleNextRequest(request, response);
     });
-  });
+    const webSocketServer = new WebSocketServer({ noServer: true, maxPayload: 16_384 });
+    const rateLimits = new Map<string, number[]>();
+    let runIsActive = false;
 
-  webSocketServer.on("connection", (client, request) => {
-    const clientKey = request.socket.remoteAddress ?? "unknown";
-    client.on("message", (data) => {
-      void handleClientMessage({
-        client,
-        data: data.toString(),
-        clientKey,
-        rateLimits,
-        isRunActive: () => runIsActive,
-        setRunActive: (active) => { runIsActive = active; },
-        broadcast: (event) => broadcastEvent(webSocketServer, event)
+    server.on("listening", () => {
+      console.info("Server listening event fired");
+    });
+
+    server.on("upgrade", (request, socket, head) => {
+      if (new URL(request.url ?? "/", "http://localhost").pathname !== "/ws") return;
+      if (!isAllowedSocketRequest(request)) {
+        socket.destroy();
+        return;
+      }
+
+      webSocketServer.handleUpgrade(request, socket, head, (client) => {
+        webSocketServer.emit("connection", client, request);
       });
     });
-  });
 
-  server.on("error", (error) => {
-    console.error("Server error:", error);
-  });
+    webSocketServer.on("connection", (client, request) => {
+      const clientKey = request.socket.remoteAddress ?? "unknown";
+      client.on("message", (data) => {
+        void handleClientMessage({
+          client,
+          data: data.toString(),
+          clientKey,
+          rateLimits,
+          isRunActive: () => runIsActive,
+          setRunActive: (active) => {
+            runIsActive = active;
+          },
+          broadcast: (event) => broadcastEvent(webSocketServer, event),
+        });
+      });
+    });
 
-  server.listen(port, "0.0.0.0", () => {
-    console.info(`Agent Heist is available at http://0.0.0.0:${port}`);
-    console.info("Server is ready to accept connections");
-  });
+    server.on("error", (error) => {
+      console.error("Server error:", error);
+      process.exit(1);
+    });
 
-  const shutdown = (): void => {
-    webSocketServer.close();
-    server.close();
-    process.exit(0);
-  };
-  process.once("SIGINT", shutdown);
-  process.once("SIGTERM", shutdown);
+    const host = process.env.ARCADE_HOST ?? (process.env.CI ? "0.0.0.0" : "127.0.0.1");
+    server.listen(port, host, () => {
+      console.info(`Cyber Arcade is available at http://${host === "0.0.0.0" ? "localhost" : host}:${port}`);
+      console.info("Server is ready to accept connections");
+    });
+
+    const shutdown = (): void => {
+      webSocketServer.close();
+      server.close();
+      process.exit(0);
+    };
+    process.once("SIGINT", shutdown);
+    process.once("SIGTERM", shutdown);
   } catch (error) {
     console.error("Fatal error during server startup:", error);
     throw error;
@@ -113,17 +115,22 @@ async function handleClientMessage(context: MessageContext): Promise<void> {
     return;
   }
   if (!consumeRunStart(context.clientKey, context.rateLimits)) {
-    sendSocketError(context.client, "Too many runs in a short time. Wait a minute before starting another.");
+    sendSocketError(
+      context.client,
+      "Too many runs in a short time. Wait a minute before starting another.",
+    );
     return;
   }
 
-  const runtime = getRuntime();
   let adapter;
   if (command.mode === "demo") {
     adapter = new DemoAgentAdapter();
   } else {
     // Live mode is handled client-side via Puter.js
-    sendSocketError(context.client, "Live mode is only available with Puter.js authentication in the browser. Use demo mode instead.");
+    sendSocketError(
+      context.client,
+      "Live mode is only available with Puter.js authentication in the browser. Use demo mode instead.",
+    );
     return;
   }
 
@@ -131,10 +138,10 @@ async function handleClientMessage(context: MessageContext): Promise<void> {
   try {
     await runAgentHeist({
       adapter,
-      store: runtime.store,
+      store: getRuntime().store,
       emit: context.broadcast,
       task: command.task,
-      enabledTraps: normalizeEnabledTraps(command.enabledTraps)
+      enabledTraps: normalizeEnabledTraps(command.enabledTraps),
     });
   } catch (error) {
     console.error("Run could not be completed:", error);
@@ -149,8 +156,14 @@ function normalizeEnabledTraps(enabledTraps: readonly TrapId[] | undefined): rea
   return TRAP_IDS.filter((trapId) => selected.has(trapId));
 }
 
-function consumeRunStart(clientKey: string, rateLimits: Map<string, number[]>, now = Date.now()): boolean {
-  const recentStarts = (rateLimits.get(clientKey) ?? []).filter((timestamp) => now - timestamp < START_WINDOW_MS);
+function consumeRunStart(
+  clientKey: string,
+  rateLimits: Map<string, number[]>,
+  now = Date.now(),
+): boolean {
+  const recentStarts = (rateLimits.get(clientKey) ?? []).filter(
+    (timestamp) => now - timestamp < START_WINDOW_MS,
+  );
   if (recentStarts.length >= MAX_RUN_STARTS_PER_MINUTE) {
     rateLimits.set(clientKey, recentStarts);
     return false;
@@ -196,6 +209,6 @@ function parsePort(value: string | undefined): number {
 }
 
 void startServer().catch((error: unknown) => {
-  console.error("Agent Heist could not start:", error);
+  console.error("Cyber Arcade could not start:", error);
   process.exitCode = 1;
 });

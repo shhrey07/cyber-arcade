@@ -2,9 +2,8 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { ArcadeHeader } from "@/components/puter-auth-provider";
 import { CertificateClaim } from "@/components/arcade/certificate-claim";
-import { readProgress, saveProgress, type ProgressSnapshot } from "@/components/arcade/arcade-hub";
+import { readProgress, saveProgress, type ProgressSnapshot } from "@/components/arcade/progress";
 import { gameSounds } from "@/lib/audio/game-sounds";
 import type { ArcadeGame } from "@/lib/arcade/games";
 
@@ -56,7 +55,7 @@ const ROOMS: readonly Room[] = [
 
 function Scene({ room, found, onFind, pulse }: { room: Room; found: Set<string>; onFind: (h: Hotspot) => void; pulse: string | null }) {
   return (
-    <svg viewBox="0 0 1000 620" className="sweep-scene" role="img" aria-label={`${room.name} cartoon office scene`}>
+    <svg viewBox="0 0 1000 620" className="sweep-scene" role="group" aria-label={`${room.name} cartoon office scene`}>
       <defs>
         <linearGradient id="sky" x1="0" x2="0" y1="0" y2="1">
           <stop offset="0%" stopColor="#1b1450" />
@@ -139,7 +138,7 @@ function Scene({ room, found, onFind, pulse }: { room: Room; found: Set<string>;
         const done = found.has(h.id);
         const active = pulse === h.id;
         return (
-          <g key={h.id} transform={`translate(${h.x * 10} ${h.y * 6.2})`} onClick={() => onFind(h)} style={{ cursor: "pointer" }}>
+          <g key={h.id} transform={`translate(${h.x * 10} ${h.y * 6.2})`} role="button" tabIndex={0} aria-label={h.label} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); onFind(h); } }} onClick={() => onFind(h)} style={{ cursor: "pointer" }}>
             <circle r={done ? 26 : 30} fill={done ? "#19b879" : "#ff4e77"} opacity={done ? 0.9 : 0.95} stroke="#fff" strokeWidth="4" />
             {!done && <circle r={38} fill="none" stroke="#fff59a" strokeWidth="3" opacity={active ? 1 : 0.6}><animate attributeName="r" values="34;42;34" dur="1.6s" repeatCount="indefinite"/></circle>}
             <text x="0" y="8" textAnchor="middle" fontSize="26">{done ? "✅" : h.icon}</text>
@@ -189,14 +188,14 @@ export function OfficeSweepGame({ game }: Readonly<{ game: ArcadeGame }>) {
 
   return (
     <main className="console-shell mission-shell">
-      <ArcadeHeader active="arcade" />
+
       <div className="section-head" style={{ marginTop: 22 }}>
         <div>
           <div className="eyebrow"><span className="eyebrow-rule" /> {game.genre} · {game.time} · {game.difficulty}</div>
           <h1 style={{ margin: "8px 0 6px", font: "900 clamp(32px, 4vw, 48px)/1.05 var(--display)", letterSpacing: "-1.5px" }}>{game.title}</h1>
           <p style={{ margin: 0, color: "var(--muted)", fontSize: 14 }}>{game.tagline}</p>
         </div>
-        <Link className="hero-button secondary" href="/">← BACK TO ARCADE</Link>
+        <Link className="hero-button secondary" href="/#games-heading">← Game library</Link>
       </div>
 
       <div className="mission-board">
@@ -214,11 +213,11 @@ export function OfficeSweepGame({ game }: Readonly<{ game: ArcadeGame }>) {
             </div>
             <div style={{ display: "flex", gap: 10, marginTop: 12, flexWrap: "wrap" }}>
               {ROOMS.map((r, i) => (
-                <button key={r.name} type="button" className={`mission-tab ${i === roomIndex ? "active" : ""}`} onClick={() => setRoomIndex(i)} style={{ transition: "all 0.3s ease", transform: i === roomIndex ? "scale(1.05)" : "scale(1)" }}>
+                <button key={r.name} type="button" className={`mission-tab ${i === roomIndex ? "active" : ""}`} onClick={() => {setSelected(null);setRoomIndex(i);}} style={{ transition: "all 0.3s ease", transform: i === roomIndex ? "scale(1.05)" : "scale(1)" }}>
                   {i + 1}. {r.name.split("·")[1]?.trim()}
                 </button>
               ))}
-              {roomDone && roomIndex < ROOMS.length - 1 && <button type="button" className="hero-button" onClick={() => setRoomIndex(roomIndex + 1)} style={{ animation: "pulse 2s infinite" }}>NEXT FLOOR →</button>}
+              {roomDone && roomIndex < ROOMS.length - 1 && <button type="button" className="hero-button" onClick={() => {setSelected(null);setRoomIndex(roomIndex + 1);}} style={{ animation: "pulse 2s infinite" }}>NEXT FLOOR →</button>}
             </div>
           </div>
 
@@ -249,7 +248,7 @@ export function OfficeSweepGame({ game }: Readonly<{ game: ArcadeGame }>) {
                   >
                     <span className="choice-key" style={{ fontSize: 18 }}>{isDone ? "✓" : h.icon}</span>
                     <span style={{ flex: 1 }}>{isDone ? <s>{h.label}</s> : "???"} <span style={{ color: "var(--muted)", fontWeight: 700 }}>· {h.lesson}</span></span>
-                    {isDone && <span style={{ color: "var(--success)", fontWeight: 900 }}>+50</span>}
+                    {isDone && <span style={{ color: "var(--success)", fontWeight: 900 }}>+100</span>}
                   </button>
                 );
               })}

@@ -2,9 +2,8 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArcadeHeader } from "@/components/puter-auth-provider";
 import { CertificateClaim } from "@/components/arcade/certificate-claim";
-import { readProgress, saveProgress, type ProgressSnapshot } from "@/components/arcade/arcade-hub";
+import { readProgress, saveProgress, type ProgressSnapshot } from "@/components/arcade/progress";
 import type { ArcadeGame } from "@/lib/arcade/games";
 import { gameSounds } from "@/lib/audio/game-sounds";
 
@@ -79,7 +78,7 @@ export function BastionDefenseGame({ game }: Readonly<{ game: ArcadeGame }>) {
     }
   }
   function advance() {
-    if (hp === 0 || wave + 1 >= WAVES.length) { setDone(true); return; }
+    if (hp === 0 || (wave + 1 >= WAVES.length && enemy + 1 >= WAVES[wave].length)) { setDone(true); return; }
     if (enemy + 1 < WAVES[wave]!.length) setEnemy(enemy + 1);
     else { setWave(wave + 1); setEnemy(0); }
     setPick(null);
@@ -88,14 +87,14 @@ export function BastionDefenseGame({ game }: Readonly<{ game: ArcadeGame }>) {
 
   return (
     <main className="console-shell mission-shell">
-      <ArcadeHeader active="arcade" />
+
       <div className="section-head" style={{ marginTop: 22 }}>
         <div>
           <div className="eyebrow"><span className="eyebrow-rule" /> {game.genre} · {game.time} · {game.difficulty}</div>
           <h1 style={{ margin: "8px 0 6px", font: "900 clamp(32px, 4vw, 48px)/1.05 var(--display)", letterSpacing: "-1.5px" }}>{game.title}</h1>
           <p style={{ margin: 0, color: "var(--muted)", fontSize: 14 }}>Pick real-life security habits to power your towers and hold 4 waves.</p>
         </div>
-        <Link className="hero-button secondary" href="/">← BACK TO ARCADE</Link>
+        <Link className="hero-button secondary" href="/#games-heading">← Game library</Link>
       </div>
 
       <div className="mission-board">
@@ -225,7 +224,7 @@ export function BastionDefenseGame({ game }: Readonly<{ game: ArcadeGame }>) {
             <p>You blocked {blocked} of {total} threats using real security habits across phishing, identity, network, coding and IR.</p>
             <div className="hero-actions" style={{ justifyContent: "center", marginTop: 20 }}>
               <button type="button" className="hero-button" onClick={restart}>↻ PLAY AGAIN</button>
-              <Link className="hero-button secondary" href="/">← ARCADE HUB</Link>
+              <Link className="hero-button secondary" href="/#games-heading">← Game library</Link>
             </div>
           </div>
         )}

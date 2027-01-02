@@ -2,9 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { ArcadeHeader } from "@/components/puter-auth-provider";
 import { CertificateClaim } from "@/components/arcade/certificate-claim";
-import { readProgress, saveProgress, type ProgressSnapshot } from "@/components/arcade/arcade-hub";
+import { readProgress, saveProgress, type ProgressSnapshot } from "@/components/arcade/progress";
 import { getMissionQuestions, type ArcadeGame, type MissionQuestion } from "@/lib/arcade/games";
 import { gameSounds } from "@/lib/audio/game-sounds";
 
@@ -44,7 +43,7 @@ export function MissionPlayer({ game }: Readonly<{ game: ArcadeGame }>) {
     const next: ProgressSnapshot = {
       xp: prev.xp + earnedXp,
       lessonsCompleted: prev.lessonsCompleted + game.lessons.length,
-      accuracy: Math.round((prev.accuracy + resolvedScore) / 2),
+      accuracy: prev.lessonsCompleted ? Math.round((prev.accuracy + resolvedScore) / 2) : resolvedScore,
       badges: [...badges],
       scores: { ...prev.scores, [game.slug]: Math.max(prev.scores[game.slug] ?? 0, resolvedScore) }
     };
@@ -99,7 +98,7 @@ export function MissionPlayer({ game }: Readonly<{ game: ArcadeGame }>) {
 
   return (
     <main className="console-shell mission-shell">
-      <ArcadeHeader active="arcade" />
+
 
       <div className="section-head" style={{ marginTop: 22 }}>
         <div>
@@ -107,7 +106,7 @@ export function MissionPlayer({ game }: Readonly<{ game: ArcadeGame }>) {
           <h1 style={{ margin: "8px 0 6px", font: "900 clamp(32px, 4vw, 48px)/1.05 var(--display)", letterSpacing: "-1.5px" }}>{game.title}</h1>
           <p style={{ margin: 0, color: "var(--muted)", fontSize: 14 }}>{game.tagline}</p>
         </div>
-        <Link className="hero-button secondary" href="/#agent-heist">← BACK TO ARCADE</Link>
+        <Link className="hero-button secondary" href="/#games-heading">← Game library</Link>
       </div>
 
       <div className="mission-board">
@@ -139,18 +138,18 @@ export function MissionPlayer({ game }: Readonly<{ game: ArcadeGame }>) {
             <p>{correctCount} of {questions.length} scenarios called correctly. {finalScore >= 60 ? `You earned the ${game.badge} badge (+${xpEarned} XP).` : "Review the red flags and run it back to earn your badge."}</p>
             <div className="hero-stats" style={{ justifyContent: "center" }}>
               <span className="hero-stat">★ <b>{xpEarned}</b> XP EARNED</span>
-              <span className="hero-stat">♥ <b>{hearts}</b> HEARTS LEFT</span>
-              <span className="hero-stat">🏅 <b>{game.badge}</b></span>
+              <span className="hero-stat"><b>{hearts}</b> HEARTS LEFT</span>
+              {finalScore >= 60 && <span className="hero-stat">🏅 <b>{game.badge}</b></span>}
             </div>
             <div className="hero-actions" style={{ justifyContent: "center", marginTop: 20 }}>
               <button type="button" className="hero-button" onClick={restart}>↻ PLAY AGAIN</button>
-              <Link className="hero-button secondary" href="/">← ARCADE HUB</Link>
+              <Link className="hero-button secondary" href="/#games-heading">← Game library</Link>
             </div>
           </div>
         ) : current ? (
           <>
             <div className="mission-hud">
-              <span className="hud-pill hearts" title="Lives remaining">♥ <b>{"♥".repeat(hearts)}{"♡".repeat(MAX_HEARTS - hearts)}</b></span>
+              <span className="hud-pill hearts" title="Lives remaining"><b>{"♥".repeat(hearts)}{"♡".repeat(MAX_HEARTS - hearts)}</b></span>
               <span className="hud-pill">POINTS <b>{score}</b></span>
               <span className="hud-pill combo">COMBO <b>×{combo}</b></span>
               <div className="hud-bar" role="progressbar" aria-valuenow={index + 1} aria-valuemin={1} aria-valuemax={questions.length}>
@@ -162,11 +161,6 @@ export function MissionPlayer({ game }: Readonly<{ game: ArcadeGame }>) {
               <div className="mission-art" style={{ position: "relative", overflow: "hidden" }}>
 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={game.art} alt={`${game.title} illustrated game scene`} style={{ width: "100%", display: "block", filter: selected !== null && selected !== current.correctAnswer ? "saturate(.4) brightness(.85)" : "none", transition: "filter .25s" }} />
-                <div style={{ position: "absolute", inset: 0, background: "linear-gradient(180deg, rgba(27,20,80,.05) 0%, rgba(27,20,80,.0) 35%, rgba(27,20,80,.35) 100%)", pointerEvents: "none" }} />
-                <div style={{ position: "absolute", top: 12, left: 12, display: "flex", gap: 8, flexWrap: "wrap" }}>
-                  <span className="hud-pill" style={{ background: "rgba(255,255,255,.92)" }}>🕹️ {game.genre}</span>
-                  <span className="hud-pill" style={{ background: "rgba(255,255,255,.92)" }}>⚡ LIVE SCENE</span>
-                </div>
                 <div className="mission-art-caption">{current.lessonTitle}</div>
               </div>
               <div className="mission-question">
@@ -195,7 +189,7 @@ export function MissionPlayer({ game }: Readonly<{ game: ArcadeGame }>) {
                 </div>
                 {selected !== null && (
                   <div className={`mission-feedback ${selected === current.correctAnswer ? "" : "wrong"}`} role="status">
-                    <strong>{selected === current.correctAnswer ? "✓ GOOD CATCH! +100 PTS" : "✗ TRAP TRIGGERED · -1 HEART"}</strong>
+                    <strong>{selected === current.correctAnswer ? `✓ GOOD CATCH! +${100 + combo * 20} PTS` : "✗ TRAP TRIGGERED · -1 HEART"}</strong>
                     {current.explanation}
                     <div style={{ marginTop: 8, fontSize: 11.5 }}>
                       <b>Watch for:</b> {current.redFlags[0]}<br />

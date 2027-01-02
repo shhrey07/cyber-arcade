@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
+import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 
 const COLORS = {
@@ -269,7 +270,7 @@ function LessonView({ lesson, onBack, profile }: { lesson: Lesson; onBack: () =>
                 <p style={{ color: COLORS.text, lineHeight: 1.6, fontSize: "15px" }}>{lesson.content.briefing}</p>
               </div>
 
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: "16px" }}>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 280px), 1fr))", gap: "16px" }}>
                 <div>
                   <div style={{ fontSize: "11px", textTransform: "uppercase", letterSpacing: "1px", color: COLORS.accent, marginBottom: "8px" }}>
                     OBJECTIVES
@@ -299,7 +300,7 @@ function LessonView({ lesson, onBack, profile }: { lesson: Lesson; onBack: () =>
                 </div>
               </div>
 
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: "16px", marginTop: "16px" }}>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 280px), 1fr))", gap: "16px", marginTop: "16px" }}>
                 <div style={{ background: `${COLORS.accent}11`, border: `1px solid ${COLORS.accent}44`, borderRadius: "4px", padding: "16px" }}>
                   <div style={{ fontSize: "11px", textTransform: "uppercase", letterSpacing: "1px", color: COLORS.accent, marginBottom: "8px" }}>
                     RED FLAGS (TRAP INDICATORS)
@@ -488,15 +489,18 @@ export default function FieldManualPage() {
   const [selectedCampaign, setSelectedCampaign] = useState<CampaignProgress | null>(null);
   const [selectedLesson, setSelectedLesson] = useState<Lesson | null>(null);
   const [loading, setLoading] = useState(true);
+  const [failure,setFailure] = useState("");
 
   const fetchProgress = useCallback(async () => {
     try {
-      const response = await fetch("/api/education/progress");
+      setFailure("");
+      const response = await fetch("/api/education/progress", {signal:AbortSignal.timeout(10000)});
+      if (!response.ok) throw new Error();
       const data = await response.json();
       setProfile(data.profile);
       setCampaigns(data.campaignProgress);
     } catch {
-      // console.error("Failed to fetch progress:", error);
+      setFailure("The manual could not load. Check the server and try again.");
     } finally {
       setLoading(false);
     }
@@ -504,13 +508,15 @@ export default function FieldManualPage() {
 
   const fetchLesson = useCallback(async (lessonId: string) => {
     try {
-      const response = await fetch(`/api/education?lesson=${lessonId}`);
+      setFailure("");
+      const response = await fetch(`/api/education?lesson=${lessonId}`, {signal:AbortSignal.timeout(10000)});
+      if (!response.ok) throw new Error();
       const data = await response.json();
       if (data.lesson) {
         setSelectedLesson(data.lesson);
       }
     } catch {
-      // console.error("Failed to fetch lesson:", error);
+      setFailure("Could not load this lesson. Select a lesson to try again.");
     }
   }, []);
 
@@ -553,7 +559,8 @@ export default function FieldManualPage() {
       `}</style>
 
       <div style={{ maxWidth: "1200px", margin: "0 auto" }}>
-        {/* Header */}
+        <Link href="/" style={{display:"inline-block",marginBottom:24}}>← Game library</Link>
+        {failure && <p role="alert">{failure} <button onClick={fetchProgress}>Retry</button></p>}
         <header style={{ marginBottom: "40px" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: "16px", marginBottom: "24px" }}>
             <div>
@@ -610,7 +617,7 @@ export default function FieldManualPage() {
                 CAMPAIGNS
               </h2>
             </div>
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(350px, 1fr))", gap: "24px" }}>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 350px), 1fr))", gap: "24px" }}>
               {campaigns.map((campaign) => (
                 <CampaignCard key={campaign.campaignId} campaign={campaign} onSelect={() => handleCampaignSelect(campaign)} />
               ))}
@@ -649,7 +656,7 @@ export default function FieldManualPage() {
             </div>
 
             <div style={{ background: COLORS.panel, border: `1px solid ${COLORS.panelBorder}`, borderRadius: "8px", padding: "24px", marginBottom: "24px" }}>
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: "16px" }}>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 280px), 1fr))", gap: "16px" }}>
                 {selectedCampaign.lessons.map((lesson, index) => (
                   <button
                     key={lesson.lessonId}

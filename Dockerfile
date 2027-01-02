@@ -51,11 +51,12 @@ COPY --from=builder --chown=nextjs:nodejs /app/package.json ./package.json
 COPY --from=builder --chown=nextjs:nodejs /app/server.ts ./server.ts
 COPY --from=builder --chown=nextjs:nodejs /app/src ./src
 
+RUN mkdir -p /app/.data && chown nextjs:nodejs /app/.data
 USER nextjs
 
 EXPOSE 3000
 
 ENV PORT=3000
-ENV HOSTNAME="0.0.0.0"
+ENV ARCADE_HOST="0.0.0.0"
 
-CMD ["tsx", "server.ts"]
+CMD ["npm", "start"]

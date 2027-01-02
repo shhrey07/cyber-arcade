@@ -43,14 +43,17 @@ export async function loadPuterScript(): Promise<boolean> {
       script.defer = true;
       document.head.appendChild(script);
     }
+    const timeout = window.setTimeout(() => settle(false), 8000);
     const settle = (ok: boolean): void => {
+      window.clearTimeout(timeout);
+      if (!ok) script.remove();
       script.removeEventListener("load", onLoad);
       script.removeEventListener("error", onError);
       resolve(ok);
     };
     const onLoad = (): void => settle(Boolean(window.puter?.auth));
     const onError = (): void => settle(false);
-    if (window.puter?.auth) return resolve(true);
+    if (window.puter?.auth) return settle(true);
     script.addEventListener("load", onLoad);
     script.addEventListener("error", onError);
   });

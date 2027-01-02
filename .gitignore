@@ -6,3 +6,11 @@ coverage/
 .env
 .env.*
 !.env.example
+
+# Local runs
+playwright-report/
+test-results/
+*.log
+data/*.sqlite*
+data/*.db*
+.DS_Store
