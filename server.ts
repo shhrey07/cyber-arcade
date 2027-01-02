@@ -26,6 +26,7 @@ async function startServer(): Promise<void> {
     console.log("Preparing Next.js app...");
     await nextApp.prepare();
     console.log("Next.js app prepared successfully");
+    console.log("Next.js app handler ready");
 
     const handleNextRequest = nextApp.getRequestHandler();
   const server = createServer((request, response) => {
@@ -34,6 +35,10 @@ async function startServer(): Promise<void> {
   const webSocketServer = new WebSocketServer({ noServer: true, maxPayload: 16_384 });
   const rateLimits = new Map<string, number[]>();
   let runIsActive = false;
+
+  server.on("listening", () => {
+    console.info("Server listening event fired");
+  });
 
   server.on("upgrade", (request, socket, head) => {
     if (new URL(request.url ?? "/", "http://localhost").pathname !== "/ws") return;
@@ -60,6 +65,10 @@ async function startServer(): Promise<void> {
         broadcast: (event) => broadcastEvent(webSocketServer, event)
       });
     });
+  });
+
+  server.on("error", (error) => {
+    console.error("Server error:", error);
   });
 
   server.listen(port, "127.0.0.1", () => {
