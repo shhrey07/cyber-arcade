@@ -27,14 +27,14 @@ export default function LeaderboardPage() {
   const loadLeaderboards = async () => {
     setLoading(true);
     try {
-      if (typeof window !== "undefined" && (window as Window & { puter?: any }).puter) {
+      if (typeof window !== "undefined" && (window as unknown as { puter?: { auth: { getUser: () => Promise<{ username: string } | null> }; kv: { get: (k: string) => Promise<unknown> } } }).puter) {
         const boards: Record<string, LeaderboardEntry[]> = {};
         const highlights: Record<string, number> = {};
 
         // Try to get current user
         let currentUsername = null;
         try {
-          const user = await (window as Window & { puter?: any }).puter.auth.getUser();
+          const user = await (window as unknown as { puter?: { auth: { getUser: () => Promise<{ username: string } | null> }; kv: { get: (k: string) => Promise<unknown> } } }).puter.auth.getUser();
           currentUsername = user?.username;
         } catch {
           // Not signed in
@@ -43,8 +43,9 @@ export default function LeaderboardPage() {
         // Load each game's leaderboard
         for (const game of GAMES) {
           try {
-            const data = await (window as Window & { puter?: any }).puter.kv.get(`${game.id}-leaderboard`);
-            boards[game.id] = data || [];
+            const data = await (window as unknown as { puter?: { auth: { getUser: () => Promise<{ username: string } | null> }; kv: { get: (k: string) => Promise<unknown> } } }).puter.kv.get(`${game.id}-leaderboard`);
+            const entries = (Array.isArray(data) ? data : []) as LeaderboardEntry[];
+            boards[game.id] = entries;
 
             // Find user's rank
             if (currentUsername) {

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useRouter } from "next/navigation";
 
@@ -197,10 +197,6 @@ export default function PhishHunterGame() {
     correct: false,
     message: ""
   });
-
-  const handleEmailClick = (email: Email) => {
-    setSelectedEmail(email);
-  };
 
   const handleDecision = (isPhishing: boolean) => {
     if (!selectedEmail) return;

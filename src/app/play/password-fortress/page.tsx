@@ -1,7 +1,7 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { useState, useEffect, useCallback } from "react";
+import { motion } from "framer-motion";
 import { useRouter } from "next/navigation";
 
 interface AttackWave {
@@ -52,24 +52,8 @@ export default function PasswordFortressGame() {
   };
 
   const strength = calculateStrength();
-  const passedRules = PASSWORD_RULES.filter(r => r.check(password));
 
-  useEffect(() => {
-    if (gameState === "defending") {
-      const interval = setInterval(() => {
-        setAttackProgress(p => {
-          if (p >= 100) {
-            handleAttackComplete();
-            return 0;
-          }
-          return p + 2;
-        });
-      }, 100);
-      return () => clearInterval(interval);
-    }
-  }, [gameState, currentWave]);
-
-  const handleAttackComplete = () => {
+  const handleAttackComplete = useCallback(() => {
     const wave = ATTACK_WAVES[currentWave];
     const defense = strength;
     const damage = Math.max(0, wave.strength - defense);
@@ -96,7 +80,7 @@ export default function PasswordFortressGame() {
         setTimeout(() => setGameState("complete"), 500);
       }
     }, 1500);
-  };
+  }, [currentWave, strength, setFortressHealth, setFeedback, setScore, setCurrentWave, setGameState]);
 
   const handleStartDefense = () => {
     if (strength < 50) {
@@ -105,6 +89,23 @@ export default function PasswordFortressGame() {
     }
     setGameState("defending");
   };
+
+  useEffect(() => {
+    if (gameState === "defending") {
+      const interval = setInterval(() => {
+        setAttackProgress(p => {
+          if (p >= 100) {
+            handleAttackComplete();
+            return 0;
+          }
+          return p + 2;
+        });
+      }, 100);
+      return () => clearInterval(interval);
+    }
+  }, [gameState, currentWave, handleAttackComplete]);
+
+
 
   if (gameState === "intro") {
     return (

@@ -4,9 +4,9 @@
 
 Starting server in production mode on port 3000
 Preparing Next.js app...
-✓ Running next.config.ts took 20ms
+✓ Running next.config.ts took 14ms
 Next.js app prepared successfully
 Agent Heist is available at http://127.0.0.1:3000
 Server is ready to accept connections
-(node:39671) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+(node:4677) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
 (Use `node --trace-deprecation ...` to show where the warning was created)

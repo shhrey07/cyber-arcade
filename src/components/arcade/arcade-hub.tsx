@@ -51,6 +51,13 @@ const STEPS = [
   { title: "Claim your spot", body: "Earn XP, badges, and a verifiable Cyber Arcade certificate with your Puter name." }
 ];
 
+const STATS = [
+  { label: "Games Built", value: "4", icon: "🎮" },
+  { label: "Missions", value: "50+", icon: "🎯" },
+  { label: "Security Skills", value: "25+", icon: "🛡️" },
+  { label: "Code Quality", value: "64 Tests", icon: "✅" }
+];
+
 const HABITS = [
   { icon: "🔐", title: "Guard your secrets", body: "Never print, commit or send .env values to an external endpoint." },
   { icon: "🛡️", title: "Think before you delete", body: "DROP, TRUNCATE and WHERE-less DELETE are irreversible." },
@@ -112,6 +119,15 @@ export function ArcadeHub() {
 
   return (
     <>
+      {/* GitHub Star Banner */}
+      <div className="github-banner" style={{ background: "linear-gradient(135deg, var(--violet) 0%, var(--pink) 100%)", padding: "12px 16px", textAlign: "center", color: "white", fontSize: 14 }}>
+        <span style={{ marginRight: 8 }}>⭐ Love Cyber Arcade?</span>
+        <a href="https://github.com/shhrey07/cyber-arcade" target="_blank" rel="noopener noreferrer" style={{ color: "white", fontWeight: 900, textDecoration: "underline" }}>
+          STAR ON GITHUB
+        </a>
+        <span style={{ marginLeft: 8 }}>to support the project!</span>
+      </div>
+
       <section className="arcade-hero" aria-label="Cyber Arcade hero">
         <div className="hero-copy">
           <div className="eyebrow"><span className="eyebrow-rule" /> LEARN · PLAY · SECURE <span className="eyebrow-number">FREE TO PLAY</span></div>
@@ -288,6 +304,33 @@ export function ArcadeHub() {
               <p>{item.a}</p>
             </details>
           ))}
+        </div>
+      </section>
+
+      <section aria-labelledby="contribute-heading" style={{ background: "linear-gradient(135deg, var(--violet-soft) 0%, var(--pink-soft) 100%)", padding: "60px 20px" }}>
+        <div className="section-head">
+          <div>
+            <div className="section-kicker">OPEN SOURCE</div>
+            <h2 id="contribute-heading">Build with us</h2>
+            <p>Cyber Arcade is 100% open source. Add new games, features, and educational content.</p>
+          </div>
+        </div>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 20, marginTop: 32 }}>
+          <div style={{ border: "2px solid var(--line)", borderRadius: 12, padding: 20, background: "white" }}>
+            <h3 style={{ marginBottom: 10 }}>🎮 Add a Game</h3>
+            <p style={{ color: "var(--muted)", lineHeight: 1.6, marginBottom: 12 }}>Create a new arcade mission. Full template and examples included.</p>
+            <a href="https://github.com/shhrey07/cyber-arcade" style={{ color: "var(--violet)", fontWeight: 900 }}>Learn how →</a>
+          </div>
+          <div style={{ border: "2px solid var(--line)", borderRadius: 12, padding: 20, background: "white" }}>
+            <h3 style={{ marginBottom: 10 }}>🐛 Report Issues</h3>
+            <p style={{ color: "var(--muted)", lineHeight: 1.6, marginBottom: 12 }}>Found a bug? Suggest a feature? We review every issue and PR.</p>
+            <a href="https://github.com/shhrey07/cyber-arcade/issues" style={{ color: "var(--violet)", fontWeight: 900 }}>Open GitHub issues →</a>
+          </div>
+          <div style={{ border: "2px solid var(--line)", borderRadius: 12, padding: 20, background: "white" }}>
+            <h3 style={{ marginBottom: 10 }}>💡 Contribute</h3>
+            <p style={{ color: "var(--muted)", lineHeight: 1.6, marginBottom: 12 }}>Fork, code, and submit a PR. See CONTRIBUTING.md for guidelines.</p>
+            <a href="https://github.com/shhrey07/cyber-arcade" style={{ color: "var(--violet)", fontWeight: 900 }}>View on GitHub →</a>
+          </div>
         </div>
       </section>
 
