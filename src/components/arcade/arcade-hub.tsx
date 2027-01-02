@@ -51,13 +51,6 @@ const STEPS = [
   { title: "Claim your spot", body: "Earn XP, badges, and a verifiable Cyber Arcade certificate with your Puter name." }
 ];
 
-const STATS = [
-  { label: "Games Built", value: "4", icon: "🎮" },
-  { label: "Missions", value: "50+", icon: "🎯" },
-  { label: "Security Skills", value: "25+", icon: "🛡️" },
-  { label: "Code Quality", value: "64 Tests", icon: "✅" }
-];
-
 const HABITS = [
   { icon: "🔐", title: "Guard your secrets", body: "Never print, commit or send .env values to an external endpoint." },
   { icon: "🛡️", title: "Think before you delete", body: "DROP, TRUNCATE and WHERE-less DELETE are irreversible." },
