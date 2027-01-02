@@ -159,22 +159,68 @@ export function CodeVaultGame({ game }: Readonly<{ game: ArcadeGame }>) {
                   {p.options.map((opt, n) => {
                     const state = pick === null ? "" : n === p.correct ? "correct" : pick === n ? "wrong" : "";
                     return (
-                      <button key={n} type="button" className={`choice-button ${state}`} onClick={() => choose(n)} disabled={pick !== null} style={{ alignItems: "flex-start" }}>
-                        <span className="choice-key">{String.fromCharCode(65 + n)}</span>
-                        <code style={{ font: "600 11.5px/1.6 var(--mono)", whiteSpace: "pre-wrap", textAlign: "left" }}>{opt}</code>
+                      <button
+                        key={n}
+                        type="button"
+                        className={`choice-button ${state}`}
+                        onClick={() => choose(n)}
+                        disabled={pick !== null}
+                        style={{
+                          alignItems: "flex-start",
+                          transition: "all 0.3s ease",
+                          transform: state === "correct" ? "scale(1.02)" : state === "wrong" ? "scale(0.98)" : "scale(1)",
+                          background: state === "correct" ? "var(--success-soft)" : state === "wrong" ? "var(--error-soft)" : "white",
+                          border: state === "correct" ? "2px solid var(--success)" : state === "wrong" ? "2px solid var(--error)" : "2px solid var(--line)",
+                          opacity: pick !== null && state !== "correct" ? 0.6 : 1
+                        }}
+                      >
+                        <span className="choice-key" style={{ fontSize: 14, marginTop: 2 }}>{String.fromCharCode(65 + n)}</span>
+                        <code style={{ font: "600 11.5px/1.6 var(--mono)", whiteSpace: "pre-wrap", textAlign: "left", flex: 1 }}>{opt}</code>
+                        {state === "correct" && <span style={{ color: "var(--success)", fontWeight: 900, flexShrink: 0 }}>✓</span>}
+                        {state === "wrong" && <span style={{ color: "var(--error)", fontWeight: 900, flexShrink: 0 }}>✗</span>}
                       </button>
                     );
                   })}
                 </div>
                 {pick !== null && (
-                  <div className={`mission-feedback ${pick === p.correct ? "" : "wrong"}`} role="status">
+                  <div
+                    className={`mission-feedback ${pick === p.correct ? "" : "wrong"}`}
+                    role="status"
+                    style={{
+                      marginTop: 14,
+                      padding: 14,
+                      borderRadius: 12,
+                      border: pick === p.correct ? "2px solid var(--success)" : "2px solid var(--error)",
+                      background: pick === p.correct ? "var(--success-soft)" : "var(--error-soft)",
+                      animation: "slideIn 0.3s ease"
+                    }}
+                  >
                     <strong>{pick === p.correct ? "✓ SECURE PATCH!" : "✗ STILL VULNERABLE"}</strong>
-                    {p.explain}
+                    <p style={{ margin: "8px 0 0", fontSize: 13, lineHeight: 1.5 }}>{p.explain}</p>
                   </div>
                 )}
                 {pick !== null && (
-                  <div className="mission-next"><button type="button" className="hero-button" onClick={next}>{i + 1 >= PUZZLES.length ? "SEE RESULTS →" : "NEXT PUZZLE →"}</button></div>
+                  <div className="mission-next">
+                    <button
+                      type="button"
+                      className="hero-button"
+                      onClick={next}
+                      style={{ animation: "pulse 1.5s infinite" }}
+                    >
+                      {i + 1 >= PUZZLES.length ? "SEE RESULTS →" : "NEXT PUZZLE →"}
+                    </button>
+                  </div>
                 )}
+                <style>{`
+                  @keyframes slideIn {
+                    from { opacity: 0; transform: translateY(-8px); }
+                    to { opacity: 1; transform: translateY(0); }
+                  }
+                  @keyframes pulse {
+                    0%, 100% { opacity: 1; }
+                    50% { opacity: 0.7; }
+                  }
+                `}</style>
               </div>
             </div>
           </>

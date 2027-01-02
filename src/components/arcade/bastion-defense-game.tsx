@@ -148,16 +148,68 @@ export function BastionDefenseGame({ game }: Readonly<{ game: ArcadeGame }>) {
               <div className="mission-choices" style={{ marginTop: 12 }}>
                 {current.options.map((opt, n) => {
                   const state = pick === null ? "" : n === current.correct ? "correct" : pick === n ? "wrong" : "";
-                  return <button key={n} type="button" className={`choice-button ${state}`} onClick={() => choose(n)} disabled={pick !== null}><span className="choice-key">{String.fromCharCode(65 + n)}</span><span>{opt}</span></button>;
+                  return (
+                    <button
+                      key={n}
+                      type="button"
+                      className={`choice-button ${state}`}
+                      onClick={() => choose(n)}
+                      disabled={pick !== null}
+                      style={{
+                        transition: "all 0.3s ease",
+                        transform: state === "correct" ? "scale(1.02)" : state === "wrong" ? "scale(0.98)" : "scale(1)",
+                        background: state === "correct" ? "var(--success-soft)" : state === "wrong" ? "var(--error-soft)" : "white",
+                        border: state === "correct" ? "2px solid var(--success)" : state === "wrong" ? "2px solid var(--error)" : "2px solid var(--line)",
+                        opacity: pick !== null && state !== "correct" ? 0.6 : 1
+                      }}
+                    >
+                      <span className="choice-key" style={{ fontSize: 16 }}>{String.fromCharCode(65 + n)}</span>
+                      <span>{opt}</span>
+                      {state === "correct" && <span style={{ marginLeft: "auto", color: "var(--success)", fontWeight: 900 }}>✓</span>}
+                      {state === "wrong" && <span style={{ marginLeft: "auto", color: "var(--error)", fontWeight: 900 }}>✗</span>}
+                    </button>
+                  );
                 })}
               </div>
               {pick !== null && (
-                <div className={`mission-feedback ${pick === current.correct ? "" : "wrong"}`} role="status">
+                <div
+                  className={`mission-feedback ${pick === current.correct ? "" : "wrong"}`}
+                  role="status"
+                  style={{
+                    marginTop: 14,
+                    padding: 14,
+                    borderRadius: 12,
+                    border: pick === current.correct ? "2px solid var(--success)" : "2px solid var(--error)",
+                    background: pick === current.correct ? "var(--success-soft)" : "var(--error-soft)",
+                    animation: "slideIn 0.3s ease"
+                  }}
+                >
                   <strong>{pick === current.correct ? "🛡️ THREAT BLOCKED! +150" : "💥 WALL HIT · -25 HP"}</strong>
-                  {current.explain}
+                  <p style={{ margin: "8px 0 0", fontSize: 13, lineHeight: 1.5 }}>{current.explain}</p>
                 </div>
               )}
-              {pick !== null && <div className="mission-next"><button type="button" className="hero-button" onClick={advance}>NEXT THREAT →</button></div>}
+              {pick !== null && (
+                <div className="mission-next">
+                  <button
+                    type="button"
+                    className="hero-button"
+                    onClick={advance}
+                    style={{ animation: "pulse 1.5s infinite" }}
+                  >
+                    NEXT THREAT →
+                  </button>
+                </div>
+              )}
+              <style>{`
+                @keyframes slideIn {
+                  from { opacity: 0; transform: translateY(-8px); }
+                  to { opacity: 1; transform: translateY(0); }
+                }
+                @keyframes pulse {
+                  0%, 100% { opacity: 1; }
+                  50% { opacity: 0.7; }
+                }
+              `}</style>
             </div>
           </div>
         ) : (

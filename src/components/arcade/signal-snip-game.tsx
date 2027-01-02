@@ -91,16 +91,68 @@ export function SignalSnipGame({ game }: Readonly<{ game: ArcadeGame }>) {
                 <div className="mission-choices" style={{ marginTop: 12 }}>
                   {q.options.map((opt, n) => {
                     const state = !solved ? "" : n === q.correctAnswer ? "correct" : cut.includes(n) || n !== q.correctAnswer ? "wrong" : "";
-                    return <button key={n} type="button" className={`choice-button ${state}`} onClick={() => snip(n)} disabled={solved}><span className="choice-key">{String.fromCharCode(65 + n)}</span><span>{opt}</span></button>;
+                    return (
+                      <button
+                        key={n}
+                        type="button"
+                        className={`choice-button ${state}`}
+                        onClick={() => snip(n)}
+                        disabled={solved}
+                        style={{
+                          transition: "all 0.3s ease",
+                          transform: state === "correct" ? "scale(1.02)" : state === "wrong" ? "scale(0.98)" : "scale(1)",
+                          background: state === "correct" ? "var(--success-soft)" : state === "wrong" ? "var(--error-soft)" : "white",
+                          border: state === "correct" ? "2px solid var(--success)" : state === "wrong" ? "2px solid var(--error)" : "2px solid var(--line)",
+                          opacity: solved && state !== "correct" ? 0.6 : 1
+                        }}
+                      >
+                        <span className="choice-key" style={{ fontSize: 16 }}>{String.fromCharCode(65 + n)}</span>
+                        <span>{opt}</span>
+                        {solved && state === "correct" && <span style={{ marginLeft: "auto", color: "var(--success)", fontWeight: 900 }}>✓</span>}
+                        {solved && state === "wrong" && <span style={{ marginLeft: "auto", color: "var(--error)", fontWeight: 900 }}>✂</span>}
+                      </button>
+                    );
                   })}
                 </div>
                 {solved && (
-                  <div className={`mission-feedback ${cut.includes(q.correctAnswer) ? "wrong" : ""}`} role="status">
+                  <div
+                    className={`mission-feedback ${cut.includes(q.correctAnswer) ? "wrong" : ""}`}
+                    role="status"
+                    style={{
+                      marginTop: 14,
+                      padding: 14,
+                      borderRadius: 12,
+                      border: cut.includes(q.correctAnswer) ? "2px solid var(--error)" : "2px solid var(--success)",
+                      background: cut.includes(q.correctAnswer) ? "var(--error-soft)" : "var(--success-soft)",
+                      animation: "slideIn 0.3s ease"
+                    }}
+                  >
                     <strong>{cut.includes(q.correctAnswer) ? "✗ WRONG WIRE SNIPPED" : "✓ SAFE SIGNAL KEPT"}</strong>
-                    {q.explanation}
+                    <p style={{ margin: "8px 0 0", fontSize: 13, lineHeight: 1.5 }}>{q.explanation}</p>
                   </div>
                 )}
-                {solved && <div className="mission-next"><button type="button" className="hero-button" onClick={next}>{i + 1 >= questions.length ? "SEE RESULTS →" : "NEXT DEVICE →"}</button></div>}
+                {solved && (
+                  <div className="mission-next">
+                    <button
+                      type="button"
+                      className="hero-button"
+                      onClick={next}
+                      style={{ animation: "pulse 1.5s infinite" }}
+                    >
+                      {i + 1 >= questions.length ? "SEE RESULTS →" : "NEXT DEVICE →"}
+                    </button>
+                  </div>
+                )}
+                <style>{`
+                  @keyframes slideIn {
+                    from { opacity: 0; transform: translateY(-8px); }
+                    to { opacity: 1; transform: translateY(0); }
+                  }
+                  @keyframes pulse {
+                    0%, 100% { opacity: 1; }
+                    50% { opacity: 0.7; }
+                  }
+                `}</style>
               </div>
             </div>
           </>
