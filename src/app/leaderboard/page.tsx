@@ -34,8 +34,11 @@ export default function LeaderboardPage() {
         // Try to get current user
         let currentUsername = null;
         try {
-          const user = await (window as unknown as { puter?: { auth: { getUser: () => Promise<{ username: string } | null> }; kv: { get: (k: string) => Promise<unknown> } } }).puter.auth.getUser();
-          currentUsername = user?.username;
+          const puter = (window as unknown as { puter?: { auth: { getUser: () => Promise<{ username: string } | null> }; kv: { get: (k: string) => Promise<unknown> } } }).puter;
+          if (puter) {
+            const user = await puter.auth.getUser();
+            currentUsername = user?.username;
+          }
         } catch {
           // Not signed in
         }
@@ -43,7 +46,9 @@ export default function LeaderboardPage() {
         // Load each game's leaderboard
         for (const game of GAMES) {
           try {
-            const data = await (window as unknown as { puter?: { auth: { getUser: () => Promise<{ username: string } | null> }; kv: { get: (k: string) => Promise<unknown> } } }).puter.kv.get(`${game.id}-leaderboard`);
+            const puter = (window as unknown as { puter?: { auth: { getUser: () => Promise<{ username: string } | null> }; kv: { get: (k: string) => Promise<unknown> } } }).puter;
+            if (!puter) continue;
+            const data = await puter.kv.get(`${game.id}-leaderboard`);
             const entries = (Array.isArray(data) ? data : []) as LeaderboardEntry[];
             boards[game.id] = entries;
 
