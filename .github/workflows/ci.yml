@@ -136,6 +136,8 @@ jobs:
         with:
           name: nextjs-build
           path: .
+      - name: Verify build artifacts
+        run: ls -la .next/ && ls -la public/
 
       - name: Install Playwright browsers
         run: npx playwright install --with-deps chromium
