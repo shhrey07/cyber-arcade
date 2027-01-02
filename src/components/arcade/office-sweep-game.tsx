@@ -207,50 +207,105 @@ export function OfficeSweepGame({ game }: Readonly<{ game: ArcadeGame }>) {
 
         <div style={{ display: "grid", gridTemplateColumns: "minmax(0,1.4fr) minmax(0,.9fr)", gap: 18, alignItems: "start" }}>
           <div>
-            <Scene room={room} found={found} onFind={onFind} pulse={pulse} />
+            <div style={{ position: "relative", borderRadius: 20, overflow: "hidden", boxShadow: "0 20px 60px rgba(0,0,0,0.3)", border: "3px solid var(--line)" }}>
+              <Scene room={room} found={found} onFind={onFind} pulse={pulse} />
+            </div>
             <div style={{ display: "flex", gap: 10, marginTop: 12, flexWrap: "wrap" }}>
               {ROOMS.map((r, i) => (
-                <button key={r.name} type="button" className={`mission-tab ${i === roomIndex ? "active" : ""}`} onClick={() => setRoomIndex(i)}>
+                <button key={r.name} type="button" className={`mission-tab ${i === roomIndex ? "active" : ""}`} onClick={() => setRoomIndex(i)} style={{ transition: "all 0.3s ease", transform: i === roomIndex ? "scale(1.05)" : "scale(1)" }}>
                   {i + 1}. {r.name.split("·")[1]?.trim()}
                 </button>
               ))}
-              {roomDone && roomIndex < ROOMS.length - 1 && <button type="button" className="hero-button" onClick={() => setRoomIndex(roomIndex + 1)}>NEXT FLOOR →</button>}
+              {roomDone && roomIndex < ROOMS.length - 1 && <button type="button" className="hero-button" onClick={() => setRoomIndex(roomIndex + 1)} style={{ animation: "pulse 2s infinite" }}>NEXT FLOOR →</button>}
             </div>
           </div>
 
           <div className="mission-question">
-            <div className="eyebrow"><span className="eyebrow-rule" /> {room.hint}</div>
-            <h2 style={{ marginTop: 8 }}>Tap the glowing risks</h2>
-            <p className="mission-brief">Find every security mistake in this room. Each one teaches a real habit (physical + cyber).</p>
-            <div style={{ display: "grid", gap: 10 }}>
+            <div style={{ background: "linear-gradient(135deg, var(--violet-soft), var(--pink-soft))", padding: 16, borderRadius: 16, border: "2px solid var(--line)", marginBottom: 14 }}>
+              <div className="eyebrow" style={{ marginBottom: 8 }}><span className="eyebrow-rule" /> {room.hint}</div>
+              <h2 style={{ margin: "8px 0 0", fontSize: 20, fontWeight: 900 }}>🕵️ Tap the glowing risks</h2>
+            </div>
+
+            <p className="mission-brief" style={{ marginBottom: 14, color: "var(--muted)", lineHeight: 1.6 }}>Find every security mistake in this room. Each one teaches a real habit (physical + cyber).</p>
+
+            <div style={{ display: "grid", gap: 10, marginBottom: 14 }}>
               {room.hotspots.map((h) => {
                 const isDone = found.has(h.id);
                 return (
-                  <button key={h.id} type="button" className={`choice-button ${isDone ? "correct" : ""}`} onClick={() => setSelected(h)}>
-                    <span className="choice-key">{isDone ? "✓" : h.icon}</span>
-                    <span>{isDone ? h.label : "???"} <span style={{ color: "var(--muted)", fontWeight: 700 }}>· {h.lesson}</span></span>
+                  <button
+                    key={h.id}
+                    type="button"
+                    className={`choice-button ${isDone ? "correct" : ""}`}
+                    onClick={() => setSelected(h)}
+                    style={{
+                      transition: "all 0.3s ease",
+                      transform: isDone ? "scale(0.98)" : "scale(1)",
+                      opacity: isDone ? 0.7 : 1,
+                      background: isDone ? "var(--success-soft)" : "white",
+                      border: isDone ? "2px solid var(--success)" : "2px solid var(--line)"
+                    }}
+                  >
+                    <span className="choice-key" style={{ fontSize: 18 }}>{isDone ? "✓" : h.icon}</span>
+                    <span style={{ flex: 1 }}>{isDone ? <s>{h.label}</s> : "???"} <span style={{ color: "var(--muted)", fontWeight: 700 }}>· {h.lesson}</span></span>
+                    {isDone && <span style={{ color: "var(--success)", fontWeight: 900 }}>+50</span>}
                   </button>
                 );
               })}
             </div>
 
             {selected && (
-              <div className="mission-feedback" role="status" style={{ marginTop: 14 }}>
-                <strong>{found.has(selected.id) ? "✓ FIXED:" : "RISK:"} {selected.label}</strong>
-                <div style={{ marginTop: 6 }}><b>Why it matters:</b> {selected.why}</div>
-                <div style={{ marginTop: 6 }}><b>Safe move:</b> {selected.fix}</div>
+              <div
+                className="mission-feedback"
+                role="status"
+                style={{
+                  marginTop: 14,
+                  padding: 14,
+                  borderRadius: 12,
+                  border: `2px solid ${found.has(selected.id) ? "var(--success)" : "var(--warning)"}`,
+                  background: found.has(selected.id) ? "var(--success-soft)" : "var(--warning-soft)",
+                  animation: "slideIn 0.3s ease"
+                }}
+              >
+                <strong>{found.has(selected.id) ? "✅ FIXED:" : "⚠️ RISK:"} {selected.label}</strong>
+                <div style={{ marginTop: 6, fontSize: 13, color: "var(--muted)", lineHeight: 1.5 }}><b>Why it matters:</b> {selected.why}</div>
+                <div style={{ marginTop: 6, fontSize: 13, color: "var(--muted)", lineHeight: 1.5 }}><b>Safe move:</b> {selected.fix}</div>
               </div>
             )}
 
             {done && (
-              <div className="mission-feedback" style={{ marginTop: 14 }}>
-                <strong>🏆 BUILDING SECURED!</strong>
-                You fixed every issue. +200 bonus XP earned. That’s real security hygiene — digital and physical.
+              <div
+                className="mission-feedback"
+                style={{
+                  marginTop: 14,
+                  padding: 16,
+                  borderRadius: 12,
+                  background: "linear-gradient(135deg, var(--success-soft), var(--teal-soft))",
+                  border: "3px solid var(--success)",
+                  animation: "slideIn 0.4s ease, glow 1.5s ease-in-out infinite"
+                }}
+              >
+                <strong style={{ fontSize: 16 }}>🏆 BUILDING SECURED!</strong>
+                <p style={{ margin: "8px 0 0", color: "var(--dark)", lineHeight: 1.6 }}>You fixed every issue. +200 bonus XP earned. That’s real security hygiene — digital and physical.</p>
               </div>
             )}
           </div>
         </div>
       </div>
+
+      <style>{`
+        @keyframes slideIn {
+          from { opacity: 0; transform: translateY(-8px); }
+          to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes pulse {
+          0%, 100% { opacity: 1; }
+          50% { opacity: 0.7; }
+        }
+        @keyframes glow {
+          0%, 100% { box-shadow: 0 0 0 0 rgba(76, 175, 80, 0.3); }
+          50% { box-shadow: 0 0 0 8px rgba(76, 175, 80, 0); }
+        }
+      `}</style>
 
       {done && <CertificateClaim score={100} flawless badges={[game.badge, "SECURITY HYGIENE"]} program="Cyber Arcade — After-Hours Sweep" compact />}
       <footer className="app-footer"><span>CYBER ARCADE · AFTER-HOURS SWEEP</span><span>ALL SCENARIOS ARE SIMULATED <span className="footer-check">✓</span></span></footer>
