@@ -142,8 +142,8 @@ jobs:
 
       - name: Start server for E2E tests
         run: |
-          # Start production server (pre-built) in background with unbuffered output
-          NODE_ENV=production node --unhandled-rejections=strict -r tsx server.ts > server.log 2>&1 &
+          # Start standard Next.js production server (no custom server to avoid native module issues)
+          npx next start --port 3000 > server.log 2>&1 &
           SERVER_PID=$!
           echo "Server started with PID: $SERVER_PID"
 
